@@ -709,3 +709,5 @@ Your plan: {0} people and {1} pets, {2} days.	Votre plan : {0} personnes et {1} 
 each number must be 0 to 20	chaque nombre doit être entre 0 et 20
 the household needs at least one person	le foyer doit compter au moins une personne
 unknown country	pays inconnu
+Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Supprimer cet article ? Il disparaît du stock, du plan et de la liste de courses. Juste après, vous pouvez annuler.
+Yes, delete it	Oui, supprimer

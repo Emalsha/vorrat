@@ -227,12 +227,12 @@ fn blank_to_none(s: Option<String>) -> Option<String> {
 const ITEM_SELECT: &str =
     "SELECT i.*, COALESCE(SUM(b.qty), 0.0) AS total, MIN(b.expires_on) AS next_expiry,
        COUNT(b.id) AS batch_count
-FROM items i LEFT JOIN batches b ON b.item_id = i.id";
+FROM live_items i LEFT JOIN batches b ON b.item_id = i.id";
 
 const BATCH_SELECT: &str = "SELECT b.*, i.name AS item_name, i.kind, i.unit, i.category, i.image,
        l.name AS location_name
-FROM batches b JOIN items i ON i.id = b.item_id
-LEFT JOIN locations l ON l.id = b.location_id";
+FROM batches b JOIN live_items i ON i.id = b.item_id
+LEFT JOIN live_locations l ON l.id = b.location_id";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Sort {
@@ -291,6 +291,14 @@ impl Store {
         if !UNITS.contains(&unit.as_str()) {
             bail!("unknown unit {unit:?}");
         }
+        if let Some(code) = f
+            .barcode
+            .as_deref()
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+        {
+            self.release_barcode(code)?;
+        }
         let c = self.c();
         c.execute(
             "INSERT INTO items (name, kind, barcode, brand, category, unit, size, size_unit, min_qty,
@@ -318,8 +326,28 @@ impl Store {
         Ok(c.last_insert_rowid())
     }
 
-    pub fn delete_item(&self, id: i64) -> Result<()> {
-        self.c().execute("DELETE FROM items WHERE id = ?1", [id])?;
+    /// Marks an item as deleted. Its stock, history, files and barcodes stay,
+    /// so the returned undo token can bring it back as it was.
+    pub fn delete_item(&self, id: i64) -> Result<String> {
+        let name: String = self.c().query_row(
+            "UPDATE items SET deleted_at = ?1 WHERE id = ?2 AND deleted_at IS NULL RETURNING name",
+            params![now(), id],
+            |r| r.get(0),
+        )?;
+        self.save_undo(serde_json::json!({ "item_id": id, "restore": true }), &name)
+    }
+
+    /// A barcode held only by a deleted item goes to whoever uses it next.
+    fn release_barcode(&self, code: &str) -> Result<()> {
+        let c = self.c();
+        c.execute(
+            "UPDATE items SET barcode = NULL WHERE barcode = ?1 AND deleted_at IS NOT NULL",
+            [code],
+        )?;
+        c.execute(
+            "DELETE FROM barcodes WHERE code = ?1 AND item_id IN (SELECT id FROM items WHERE deleted_at IS NOT NULL)",
+            [code],
+        )?;
         Ok(())
     }
 
@@ -425,6 +453,7 @@ impl Store {
                     bail!("barcode already belongs to {}", other.name);
                 }
             }
+            self.release_barcode(code)?;
         }
         self.c().execute(
             "UPDATE items SET name = ?1, kind = ?2, barcode = ?3, brand = ?4, category = ?5, unit = ?6, size = ?7,
@@ -458,6 +487,7 @@ impl Store {
         if let Some(other) = self.item_by_barcode(code)? {
             bail!("barcode already belongs to {}", other.name);
         }
+        self.release_barcode(code)?;
         self.c().execute(
             "INSERT INTO barcodes (code, item_id) VALUES (?1, ?2)",
             params![code, item_id],
@@ -766,6 +796,12 @@ impl Store {
         };
         let cp: serde_json::Value = serde_json::from_str(&payload)?;
         let iid = cp["item_id"].as_i64().unwrap_or(0);
+        if cp["restore"].as_bool() == Some(true) {
+            let c = self.c();
+            c.execute("UPDATE items SET deleted_at = NULL WHERE id = ?1", [iid])?;
+            c.execute("DELETE FROM undo WHERE token = ?1", [token])?;
+            return Ok((Some(iid), format!("Undone: {label}")));
+        }
         let mut c = self.c();
         let latest: i64 = c.query_row(
             "SELECT COALESCE(MAX(id), 0) FROM events WHERE item_id = ?1",
@@ -773,7 +809,7 @@ impl Store {
             |r| r.get(0),
         )?;
         let exists: bool = c.query_row(
-            "SELECT EXISTS(SELECT 1 FROM items WHERE id = ?1)",
+            "SELECT EXISTS(SELECT 1 FROM live_items WHERE id = ?1)",
             [iid],
             |r| r.get(0),
         )?;
@@ -829,7 +865,7 @@ impl Store {
 
     pub fn attachments(&self, item_id: i64) -> Result<Vec<Attachment>> {
         let c = self.r();
-        let mut st = c.prepare_cached("SELECT id, item_id, filename, stored, mime, size FROM attachments WHERE item_id = ?1 ORDER BY added_on, id")?;
+        let mut st = c.prepare_cached("SELECT id, item_id, filename, stored, mime, size FROM live_attachments WHERE item_id = ?1 ORDER BY added_on, id")?;
         let v = st
             .query_map([item_id], Attachment::from_row)?
             .collect::<rusqlite::Result<_>>()?;
@@ -840,31 +876,20 @@ impl Store {
         Ok(self
             .c()
             .query_row(
-                "SELECT id, item_id, filename, stored, mime, size FROM attachments WHERE id = ?1",
+                "SELECT id, item_id, filename, stored, mime, size FROM live_attachments WHERE id = ?1",
                 [id],
                 Attachment::from_row,
             )
             .optional()?)
     }
 
+    /// Marks an attachment as deleted; the file stays on the data volume.
     pub fn delete_attachment(&self, id: i64) -> Result<()> {
-        self.c()
-            .execute("DELETE FROM attachments WHERE id = ?1", [id])?;
+        self.c().execute(
+            "UPDATE attachments SET deleted_at = ?1 WHERE id = ?2",
+            params![now(), id],
+        )?;
         Ok(())
-    }
-
-    /// Stored file names that belong to an item (attachments + picture), so
-    /// deleting the item can delete the files too.
-    pub fn item_files(&self, item_id: i64) -> Result<Vec<String>> {
-        let mut v: Vec<String> = self
-            .attachments(item_id)?
-            .into_iter()
-            .map(|a| a.stored)
-            .collect();
-        if let Some(img) = self.item(item_id)?.and_then(|i| i.image) {
-            v.push(img);
-        }
-        Ok(v)
     }
 
     /// Batches with an expiry date, for the calendar feed.
@@ -921,7 +946,7 @@ impl Store {
 
     pub fn recent(&self, limit: i64) -> Result<Vec<Event>> {
         self.events(
-            "SELECT e.*, i.name AS item_name FROM events e JOIN items i ON i.id = e.item_id
+            "SELECT e.*, i.name AS item_name FROM events e JOIN live_items i ON i.id = e.item_id
              WHERE e.action IN ('add', 'use', 'waste') ORDER BY e.ts DESC, e.id DESC LIMIT ?1",
             [limit],
         )

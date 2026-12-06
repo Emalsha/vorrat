@@ -472,8 +472,15 @@ async fn attachments_only_accept_real_pdfs_and_images() {
         .starts_with("sandbox"));
     post(&app, &format!("/items/{id}/delete"), "", "same-origin").await;
     assert_eq!(
+        get_resp(&app, &format!("/attachments/{}", a.id))
+            .await
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
         std::fs::read_dir(dir.path().join("files")).unwrap().count(),
-        0
+        1,
+        "kept, so Undo brings the item back whole"
     );
 }
 

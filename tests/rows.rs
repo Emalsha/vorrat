@@ -86,7 +86,6 @@ fn every_reader_handles_full_and_empty_rows() {
     let atts = s.attachments(id).unwrap();
     assert_eq!(atts.len(), 1);
     assert!(s.attachment(atts[0].id).unwrap().is_some());
-    assert!(!s.item_files(id).unwrap().is_empty());
     assert!(!s.targets().unwrap().is_empty());
     let shop = s.shopping().unwrap();
     assert_eq!(shop.len(), 2);

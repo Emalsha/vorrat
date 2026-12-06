@@ -6,7 +6,7 @@ use vorrat::stock::queries::{ItemQuery, NewItem};
 #[test]
 fn fresh_db_is_seeded() {
     let s = store();
-    assert_eq!(s.schema_version().unwrap(), 5);
+    assert_eq!(s.schema_version().unwrap(), 6);
     assert_eq!(s.targets().unwrap().len(), 10);
     assert_eq!(s.locations().unwrap().len(), 7);
     assert_eq!(s.setting_int("people", 0), 2);
@@ -42,7 +42,7 @@ fn opens_a_schema_v2_database() {
     let p = dir.path().join("vorrat.db");
     std::fs::copy("tests/fixtures/schema-v2.db", &p).unwrap();
     let s = Store::open(&p).unwrap();
-    assert_eq!(s.schema_version().unwrap(), 5);
+    assert_eq!(s.schema_version().unwrap(), 6);
     assert!(s.doses().unwrap().is_empty());
     assert!(s
         .all_items()

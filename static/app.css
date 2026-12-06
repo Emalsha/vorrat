@@ -314,3 +314,7 @@ p.pre { white-space: pre-line; }
 fieldset.choices { border: 0; padding: 0; margin: 0; display: grid; }
 fieldset.choices label { min-height: 48px; border-bottom: 1px solid var(--line); }
 ol.steps { padding: 0; list-style: none; }
+/* A destructive action asks once more: the summary opens the real button. */
+details.confirm > summary { list-style: none; }
+details.confirm > summary::-webkit-details-marker { display: none; }
+details.confirm[open] > summary { margin-bottom: var(--s2); }

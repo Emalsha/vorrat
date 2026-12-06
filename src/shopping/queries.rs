@@ -24,7 +24,7 @@ impl Store {
         let c = self.r();
         let mut st = c.prepare_cached(
             "SELECT s.id, s.label, s.item_id, s.qty, s.done, s.added_on, i.name AS item_name
-             FROM shopping s LEFT JOIN items i ON i.id = s.item_id ORDER BY s.done, s.added_on, s.id",
+             FROM live_shopping s LEFT JOIN items i ON i.id = s.item_id ORDER BY s.done, s.added_on, s.id",
         )?;
         let v = st
             .query_map([], |r| {
@@ -61,15 +61,21 @@ impl Store {
         Ok(())
     }
 
+    /// Marks an entry as deleted.
     pub fn delete_shopping(&self, id: i64) -> Result<()> {
-        self.c()
-            .execute("DELETE FROM shopping WHERE id = ?1", [id])?;
+        self.c().execute(
+            "UPDATE shopping SET deleted_at = ?1 WHERE id = ?2",
+            rusqlite::params![crate::db::now(), id],
+        )?;
         Ok(())
     }
 
+    /// Marks every ticked entry as deleted.
     pub fn clear_shopping_done(&self) -> Result<()> {
-        self.c()
-            .execute("DELETE FROM shopping WHERE done = 1", [])?;
+        self.c().execute(
+            "UPDATE shopping SET deleted_at = ?1 WHERE done = 1 AND deleted_at IS NULL",
+            [crate::db::now()],
+        )?;
         Ok(())
     }
 

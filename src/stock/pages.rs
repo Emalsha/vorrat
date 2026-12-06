@@ -595,15 +595,13 @@ pub(super) async fn set_minimum(
     )
 }
 
+/// Deletes an item after the confirm step on its page. It is only marked as
+/// deleted, so the message offers Undo.
 pub(super) async fn delete_item(State(s): St, Path(id): Path<i64>) -> Response {
-    let files = s.store.item_files(id).unwrap_or_default();
-    let r = s.store.delete_item(id);
-    if r.is_ok() {
-        for f in files.iter().filter(|f| crate::files::is_safe_name(f)) {
-            let _ = std::fs::remove_file(s.cfg.files_dir().join(f));
-        }
+    match s.store.delete_item(id) {
+        Ok(token) => back_undo("/items", tr("Deleted"), &token),
+        Err(e) => back(&format!("/items/{id}"), not_saved(&e)),
     }
-    done("/items", r.map(|_| "Deleted".into()))
 }
 
 #[derive(Template)]

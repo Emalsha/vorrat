@@ -709,3 +709,5 @@ Your plan: {0} people and {1} pets, {2} days.	Je plan: {0} personen en {1} huisd
 each number must be 0 to 20	elk getal moet tussen 0 en 20 liggen
 the household needs at least one person	het huishouden heeft minstens één persoon nodig
 unknown country	onbekend land
+Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Dit artikel verwijderen? Het verdwijnt uit de voorraad, het plan en het boodschappenlijstje. Direct daarna kun je het ongedaan maken.
+Yes, delete it	Ja, verwijderen

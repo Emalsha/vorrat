@@ -79,7 +79,7 @@ impl Store {
     pub fn members(&self) -> Result<Vec<Member>> {
         let c = self.r();
         let mut st = c.prepare(
-            "SELECT id, kind, type, name, needs FROM members ORDER BY kind DESC, sort, id",
+            "SELECT id, kind, type, name, needs FROM live_members ORDER BY kind DESC, sort, id",
         )?;
         let rows = st.query_map([], |r| {
             let needs: String = r.get(4)?;
@@ -101,7 +101,7 @@ impl Store {
     /// (people, pets) in the household profile.
     pub fn household_counts(&self) -> Result<(i64, i64)> {
         Ok(self.r().query_row(
-            "SELECT COUNT(*) FILTER (WHERE kind = 'person'), COUNT(*) FILTER (WHERE kind = 'pet') FROM members",
+            "SELECT COUNT(*) FILTER (WHERE kind = 'person'), COUNT(*) FILTER (WHERE kind = 'pet') FROM live_members",
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?)
@@ -112,7 +112,7 @@ impl Store {
         Ok(self.r().query_row(
             "SELECT COUNT(*) FILTER (WHERE type IN ('adult', 'older adult')),
                     COUNT(*) FILTER (WHERE type IN ('baby', 'child', 'teen'))
-             FROM members WHERE kind = 'person'",
+             FROM live_members WHERE kind = 'person'",
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?)
@@ -144,7 +144,9 @@ impl Store {
     pub fn update_member(&self, id: i64, r#type: &str, name: &str, needs: &[String]) -> Result<()> {
         let kind: String = self
             .r()
-            .query_row("SELECT kind FROM members WHERE id = ?1", [id], |r| r.get(0))
+            .query_row("SELECT kind FROM live_members WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
             .optional()?
             .ok_or_else(|| anyhow::anyhow!("no such person or pet"))?;
         let (name, needs) = validate_member(&kind, r#type, name, needs)?;
@@ -160,7 +162,14 @@ impl Store {
     /// not inherit it.
     pub fn delete_member(&self, id: i64) -> Result<()> {
         let c = self.c();
-        c.execute("DELETE FROM members WHERE id = ?1", [id])?;
+        c.execute(
+            "UPDATE members SET deleted_at = ?1 WHERE id = ?2",
+            params![crate::db::now(), id],
+        )?;
+        c.execute(
+            "UPDATE doses SET member_id = NULL WHERE member_id = ?1",
+            [id],
+        )?;
         c.execute(
             "DELETE FROM settings WHERE key = ?1",
             [format!("grab_bag.{id}")],

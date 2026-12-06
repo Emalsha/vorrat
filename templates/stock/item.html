@@ -126,7 +126,13 @@
     {% for h in history %}<li class="pad small">{{ h }}</li>{% else %}<li class="empty">{{ "No history."|t }}</li>{% endfor %}
   </ul></details>
 
-  <form method="post" action="/items/{{ item.id }}/delete" class="mt"><button class="btn danger block">{{ "Delete item and all its stock"|t }}</button></form>
+  <details class="confirm mt">
+    <summary class="btn danger block">{{ "Delete item and all its stock"|t }}</summary>
+    <div class="card pad stack">
+      <p class="m0">{{ "Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it."|t }}</p>
+      <form method="post" action="/items/{{ item.id }}/delete"><button class="btn danger block">{{ "Yes, delete it"|t }}</button></form>
+    </div>
+  </details>
   </div>
 </div>
 {% endblock %}
