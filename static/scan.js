@@ -42,6 +42,12 @@
     if (audio) beep();
     hint.textContent = (box.dataset.found || 'Found') + ' ' + text + ' …';
     reader.reset();
+    var form = document.getElementById('codeform');
+    if (mode === 'use' && form) {
+      form.elements.code.value = text;
+      form.submit();
+      return;
+    }
     location.href = '/scan/code?' + new URLSearchParams({ code: text, mode: mode });
   }
 

@@ -67,3 +67,16 @@ fn stock_in_the_bag_ticks_its_entries() {
     );
     assert!(!line("Torch").ok(), "the kitchen torch is not in the bag");
 }
+
+/// A removed person's bag is not handed to whoever gets their id next.
+#[test]
+fn removing_a_person_frees_their_bag() {
+    let s = common::store();
+    let id = s.add_member("person", "adult", "Ana", &[]).unwrap();
+    let bag = s.add_location("Bag", None).unwrap();
+    s.set_setting(&format!("grab_bag.{id}"), &bag.to_string())
+        .unwrap();
+    s.delete_member(id).unwrap();
+    assert_eq!(s.setting(&format!("grab_bag.{id}")).unwrap(), None);
+    assert!(s.locations().unwrap().iter().any(|l| l.id == bag));
+}

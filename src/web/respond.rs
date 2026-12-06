@@ -5,6 +5,9 @@ use axum::http::{header, StatusCode};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
+use crate::i18n::{tr, trf};
+use crate::web::view::filters;
+
 pub struct AppError(pub(crate) anyhow::Error);
 
 impl<E: Into<anyhow::Error>> From<E> for AppError {
@@ -18,7 +21,7 @@ impl IntoResponse for AppError {
         tracing::error!("{:#}", self.0);
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            "Something went wrong. Details are in the server log.",
+            tr("Something went wrong. Details are in the server log."),
         )
             .into_response()
     }
@@ -30,8 +33,31 @@ pub(crate) fn render(t: impl Template) -> Res<Html<String>> {
     Ok(Html(t.render()?))
 }
 
+/// The page for an address that doesn't exist, in the reader's language.
+#[derive(Template)]
+#[template(path = "not_found.html")]
+struct NotFoundT {
+    msg: Option<String>,
+    tab: &'static str,
+    undo: Option<String>,
+}
+
 pub(crate) fn not_found() -> Response {
-    (StatusCode::NOT_FOUND, "Not found").into_response()
+    let page = NotFoundT {
+        msg: None,
+        tab: "",
+        undo: None,
+    }
+    .render()
+    .map(|h| Html(h).into_response())
+    .unwrap_or_else(|_| tr("Not found").into_response());
+    (StatusCode::NOT_FOUND, page).into_response()
+}
+
+/// The message after a form was rejected, with the reason translated where
+/// a translation exists.
+pub(crate) fn not_saved(e: &anyhow::Error) -> String {
+    trf("Not saved: {0}", &[&tr(&e.to_string())])
 }
 
 /// Back to a page with a short message ("Added 2 × Rice").
@@ -44,7 +70,7 @@ pub(crate) fn back(to: &str, msg: impl AsRef<str>) -> Response {
 pub(crate) fn done(to: &str, r: anyhow::Result<String>) -> Response {
     match r {
         Ok(m) => back(to, m),
-        Err(e) => back(to, format!("Not saved: {e}")),
+        Err(e) => back(to, not_saved(&e)),
     }
 }
 

@@ -3,7 +3,7 @@
   <li><details>
     <summary class="pad">
       <div class="flex between">
-        <span>{% if c.ok %}✓{% else %}○{% endif %} <b>{{ c.label|t }}</b></span>
+        <span>{% if c.ok %}{% let icon = "ok" %}{% include "_icon.html" %}{% else %}{% let icon = "crit" %}{% include "_icon.html" %}{% endif %} <b>{{ c.label|t }}</b></span>
         <span class="small {% if c.ok %}muted{% endif %}">{% if !c.count.is_empty() %}{{ c.count }} · {% endif %}{% if c.ok %}{{ "have"|t }}{% else %}{{ "missing"|t }}{% endif %}</span>
       </div>
       {% if c.expired %}<div class="small"><b>{{ "Some has expired"|t }}</b></div>{% endif %}

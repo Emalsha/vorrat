@@ -53,7 +53,7 @@ pub fn ntfy(cfg: &Config) -> Option<Notifier> {
                     false
                 }
                 Err(e) => {
-                    tracing::warn!("ntfy failed: {e}");
+                    tracing::warn!("ntfy failed: {}", e.without_url());
                     false
                 }
             }

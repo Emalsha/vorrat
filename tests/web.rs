@@ -280,8 +280,37 @@ async fn scanning_a_known_code() {
     let r = get_resp(&app, "/scan/code?code=4000000000001").await;
     assert_eq!(loc(&r), format!("/items/{id}"));
     let r = get_resp(&app, "/scan/code?code=4000000000001&mode=use").await;
+    assert_eq!(loc(&r), format!("/items/{id}"));
+    assert_eq!(st.store.item(id).unwrap().unwrap().total, 2.0);
+    let r = post(&app, "/scan/use", "code=4000000000001", "cross-site").await;
+    assert_eq!(r.status(), StatusCode::FORBIDDEN);
+    assert_eq!(st.store.item(id).unwrap().unwrap().total, 2.0);
+    let r = post(&app, "/scan/use", "code=4000000000001", "same-origin").await;
     assert!(loc(&r).contains("Used"));
     assert_eq!(st.store.item(id).unwrap().unwrap().total, 1.0);
+}
+
+/// A rejected quantity on the add form leaves no empty item behind.
+#[tokio::test]
+async fn a_rejected_add_saves_nothing() {
+    let (app, st) = app();
+    let r = post(&app, "/add", "name=Zero&qty=0", "same-origin").await;
+    assert!(loc(&r).starts_with("/add?msg="));
+    assert!(st.store.all_items().unwrap().is_empty());
+}
+
+/// An unknown address gets a translated page, and the API gets JSON.
+#[tokio::test]
+async fn unknown_addresses_get_a_page() {
+    let (app, _) = app();
+    let (s, body) = get(&app, "/does-not-exist").await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+    assert!(body.contains("Back to the start page"));
+    let body = get_lang(&app, "/does-not-exist", "de").await;
+    assert!(body.contains("Zurück zur Startseite"));
+    let (s, body) = get(&app, "/api/v1/nothing").await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+    assert!(body.contains("\"error\""));
 }
 
 #[tokio::test]

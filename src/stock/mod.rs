@@ -46,4 +46,5 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/add", get(pages::add_page).post(pages::add_submit))
         .route("/scan", get(scan::scan_page))
         .route("/scan/code", get(scan::scan_code))
+        .route("/scan/use", post(scan::scan_use))
 }

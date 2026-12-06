@@ -11,7 +11,7 @@ use crate::plan::rules::Plan;
 use crate::shopping::queries::ShoppingEntry;
 use crate::stock::queries::{Item, ItemQuery, NewItem, Sort};
 use crate::stock::rules::Dated;
-use crate::web::respond::{not_found, AppError, Res};
+use crate::web::respond::{AppError, Res};
 use crate::web::St;
 use crate::{db, jobs, stock};
 
@@ -35,7 +35,7 @@ pub(super) async fn api_items(State(s): St, Query(p): Query<ApiItemsQ>) -> Res<J
 
 pub(super) async fn api_item(State(s): St, Path(id): Path<i64>) -> Res<Response> {
     let Some(item) = s.store.item(id)? else {
-        return Ok(not_found());
+        return Ok(api_err(StatusCode::NOT_FOUND, "no such item"));
     };
     let batches = stock::rules::annotate(s.store.batches(Some(id))?, db::today());
     Ok(Json(serde_json::json!({ "item": item, "batches": batches })).into_response())
@@ -220,7 +220,7 @@ pub(super) async fn api_suggestions(State(s): St) -> Res<Json<Vec<crate::smart::
     )?))
 }
 
-pub(super) fn api_err(code: StatusCode, msg: impl std::fmt::Display) -> Response {
+pub(crate) fn api_err(code: StatusCode, msg: impl std::fmt::Display) -> Response {
     (code, Json(serde_json::json!({ "error": msg.to_string() }))).into_response()
 }
 

@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 use crate::shopping::queries::ShoppingEntry;
 use crate::stock::rules::fmt_qty;
-use crate::web::respond::{back, done, render, url_encode, Flash, Res};
+use crate::web::respond::{back, done, not_saved, render, url_encode, Flash, Res};
 use crate::web::view::filters;
 use crate::web::St;
 use crate::{db, stock};
@@ -112,7 +112,7 @@ pub(super) async fn shopping_to_stock(State(s): St, Path(id): Path<i64>) -> Resp
         ))
         .into_response(),
         Ok(None) => back("/shopping", "Not linked to an item"),
-        Err(e) => back("/shopping", format!("Not saved: {e}")),
+        Err(e) => back("/shopping", not_saved(&e)),
     }
 }
 
@@ -127,7 +127,7 @@ pub(super) async fn dismiss_suggestion(State(s): St, Path(id): Path<i64>) -> Res
 pub(super) async fn toggle_shopping(State(s): St, Path(id): Path<i64>) -> Response {
     match s.store.toggle_shopping(id) {
         Ok(()) => Redirect::to("/shopping").into_response(),
-        Err(e) => back("/shopping", format!("Not saved: {e}")),
+        Err(e) => back("/shopping", not_saved(&e)),
     }
 }
 

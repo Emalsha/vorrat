@@ -639,3 +639,29 @@ Needs no cooking	Sans cuisson
 No food is marked as needing no cooking yet. Mark it on the item's edit page.	Aucun aliment n'est encore marqué comme se mangeant sans cuisson. Marquez-le sur la page de modification de l'article.
 at least {0}	au moins {0}
 least covered first	le moins couvert en premier
+Something went wrong. Details are in the server log.	Une erreur s'est produite. Les détails sont dans le journal du serveur.
+Not found	Introuvable
+This page does not exist. It may have been removed, or the address is wrong.	Cette page n'existe pas. Elle a peut-être été supprimée, ou l'adresse est incorrecte.
+Back to the start page	Retour à la page d'accueil
+Not saved: {0}	Non enregistré : {0}
+{0} per {1}	{0} par {1}
+{0}: none in stock	{0} : rien en stock
+{0} is not in Vorrat yet	{0} n'est pas encore dans Vorrat
+This barcode is new to Vorrat. Type the name.	Ce code-barres est nouveau dans Vorrat. Saisissez le nom.
+quantity must be positive	la quantité doit être supérieure à 0
+name is required	le nom est obligatoire
+name is too long	le nom est trop long
+label is empty	l'entrée est vide
+label is required	le libellé est obligatoire
+location name is empty	le nom de l'emplacement est vide
+a location can't be inside itself	un emplacement ne peut pas être dans lui-même
+days must be 1 to 365	le nombre de jours doit être entre 1 et 365
+amount must be zero or more	la quantité doit être de 0 ou plus
+amount per adult is required	le montant par adulte est obligatoire
+the daily dose must be more than 0	la dose quotidienne doit être supérieure à 0
+strength is too long	le dosage est trop long
+pick an item	choisissez un article
+choose a country first	choisissez d'abord un pays
+the file is empty	le fichier est vide
+barcode is empty or too long	le code-barres est vide ou trop long
+a household can have at most 50 people and pets	un foyer peut compter au plus 50 personnes et animaux

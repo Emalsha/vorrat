@@ -13,7 +13,7 @@ use crate::i18n::tr;
 use crate::stock::queries::NewItem;
 use crate::stock::rules::{fmt_qty, Snapshot};
 use crate::web::form::{opt_date, opt_f64, opt_i64};
-use crate::web::respond::{back, done, not_found, render, Flash, Res};
+use crate::web::respond::{back, done, not_found, not_saved, render, Flash, Res};
 use crate::web::view::{bar_class, filters, hdate, pct};
 use crate::web::St;
 
@@ -239,7 +239,7 @@ pub(super) async fn add_medicine(State(s): St, Form(f): Form<DoseForm>) -> Respo
             "Medicine added. Now add the stock you have.",
         )
         .into_response(),
-        Err(e) => back("/essentials", format!("Not saved: {e}")),
+        Err(e) => back("/essentials", not_saved(&e)),
     }
 }
 
@@ -311,7 +311,7 @@ pub(super) async fn check_action(
                     &format!("/items/{id}"),
                     "Added. Now add the stock you have.",
                 ),
-                Err(e) => back(page, format!("Not saved: {e}")),
+                Err(e) => back(page, not_saved(&e)),
             }
         }
         "shop" => done(
