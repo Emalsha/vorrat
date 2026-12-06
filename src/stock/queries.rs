@@ -864,6 +864,19 @@ impl Store {
         Ok(token)
     }
 
+    /// The page an undoable action was done on, if it said.
+    pub fn undo_back(&self, token: &str) -> Result<Option<String>> {
+        let payload: Option<String> = self
+            .r()
+            .query_row("SELECT payload FROM undo WHERE token = ?1", [token], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        Ok(payload
+            .and_then(|p| serde_json::from_str::<serde_json::Value>(&p).ok())
+            .and_then(|v| v["back"].as_str().map(str::to_string)))
+    }
+
     /// Put the item's stock back as it was. Refuses if the item changed since.
     pub fn undo(&self, token: &str) -> Result<(Option<i64>, String)> {
         let row: Option<(String, String)> = self

@@ -105,3 +105,22 @@ pub fn trf(s: &str, args: &[&dyn std::fmt::Display]) -> String {
     }
     out
 }
+
+/// A counted phrase in the current language: `one` when `n` is 1, `many`
+/// (with `{0}` for the number) otherwise.
+pub fn trn(n: i64, one: &str, many: &str) -> String {
+    if n == 1 {
+        tr(one)
+    } else {
+        trf(many, &[&n])
+    }
+}
+
+/// A unit after a quantity, in the current language: "1 pc" but "2 pcs".
+pub fn tr_unit(qty: f64, unit: &str) -> String {
+    if unit == "pcs" && qty == 1.0 {
+        tr("pc")
+    } else {
+        tr(unit)
+    }
+}

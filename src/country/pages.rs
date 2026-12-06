@@ -173,7 +173,13 @@ pub(crate) fn use_numbers(store: &Store, c: &Country, days: bool) -> anyhow::Res
         }
     }
     for (mode, amount, unit) in &ch.cash {
-        store.add_target("Cash in small notes", "cash", mode, *amount, unit)?;
+        store.add_target(
+            crate::plan::rules::cash_label(mode),
+            "cash",
+            mode,
+            *amount,
+            unit,
+        )?;
     }
     Ok(!ch.is_empty())
 }

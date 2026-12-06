@@ -121,7 +121,7 @@ impl Digest {
                     b.batch.category.as_deref()
                 ),
                 fmt_qty(b.batch.qty),
-                crate::i18n::tr(&b.batch.unit)
+                crate::i18n::tr_unit(b.batch.qty, &b.batch.unit)
             )
         };
         let mut lines = Vec::new();
@@ -148,7 +148,7 @@ impl Digest {
                         shown_name(&i.name, &i.kind, i.category.as_deref()),
                         fmt_qty(i.total),
                         fmt_qty(i.min_qty),
-                        crate::i18n::tr(&i.unit)
+                        crate::i18n::tr_unit(i.min_qty, &i.unit)
                     )
                 })
                 .collect();

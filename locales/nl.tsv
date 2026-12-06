@@ -697,8 +697,6 @@ Buy the rest over time	Koop de rest geleidelijk
 Put what is missing on the shopping list and tick it off in the shop.	Zet wat ontbreekt op het boodschappenlijstje en vink het af in de winkel.
 Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat waarschuwt je voordat iets verloopt, zodat de voorraad vers blijft: gebruik het oudste eerst en vervang het.
 Go to the start page	Naar de startpagina
-Your plan: {0} people, {1} days.	Je plan: {0} personen, {1} dagen.
-Your plan: {0} people and {1} pets, {2} days.	Je plan: {0} personen en {1} huisdieren, {2} dagen.
 each number must be 0 to 20	elk getal moet tussen 0 en 20 liggen
 the household needs at least one person	het huishouden heeft minstens één persoon nodig
 unknown country	onbekend land
@@ -730,3 +728,23 @@ To pack something you already have, open it in the stock list and move it here.	
 The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	De tijden komen van de Britse Food Standards Agency: tot 4 uur voor een koelkast, tot 48 uur voor een volle vriezer en 24 voor een halfvolle, met de deuren dicht. Het Duitse consumentenadviescentrum noemt 4 tot 6 uur voor een koelkast en tot 48 uur voor een goed gevulde vriezer. Het zijn schattingen. Bij twijfel weggooien.
 Food Standards Agency	Food Standards Agency
 Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen
+pc	st.
+1 row	1 rij
+{0} rows	{0} rijen
+1 new item	1 nieuw artikel
+{0} new items	{0} nieuwe artikelen
+1 stock entry	1 voorraadregel
+{0} stock entries	{0} voorraadregels
+Imported {0}: {1}, {2}.	{0} geïmporteerd: {1}, {2}.
+Skipped {0} ({1}).	{0} overgeslagen ({1}).
+line {0}: {1}	regel {0}: {1}
+1 person	1 persoon
+{0} people	{0} personen
+1 pet	1 huisdier
+{0} pets	{0} huisdieren
+1 day	1 dag
+Your plan: {0} and {1}, {2}.	Je plan: {0} en {1}, {2}.
+Your plan: {0}, {1}.	Je plan: {0}, {1}.
+{0}, {1}.	{0}, {1}.
+Cash per adult, in small notes	Contant geld per volwassene, in kleine biljetten
+Cash per child, in small notes	Contant geld per kind, in kleine biljetten

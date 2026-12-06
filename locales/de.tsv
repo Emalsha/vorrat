@@ -697,8 +697,6 @@ Buy the rest over time	Den Rest nach und nach kaufen
 Put what is missing on the shopping list and tick it off in the shop.	Setz, was fehlt, auf die Einkaufsliste und hak es im Laden ab.
 Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat warnt dich, bevor etwas abläuft, damit der Vorrat frisch bleibt: das Älteste zuerst verbrauchen und ersetzen.
 Go to the start page	Zur Startseite
-Your plan: {0} people, {1} days.	Dein Plan: {0} Personen, {1} Tage.
-Your plan: {0} people and {1} pets, {2} days.	Dein Plan: {0} Personen und {1} Haustiere, {2} Tage.
 each number must be 0 to 20	jede Zahl muss zwischen 0 und 20 liegen
 the household needs at least one person	der Haushalt braucht mindestens eine Person
 unknown country	unbekanntes Land
@@ -730,3 +728,23 @@ To pack something you already have, open it in the stock list and move it here.	
 The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	Die Zeiten stammen von der britischen Food Standards Agency: bis zu 4 Stunden für den Kühlschrank, bis zu 48 Stunden für einen vollen und 24 für einen halb vollen Gefrierschrank, bei geschlossener Tür. Die Verbraucherzentrale nennt 4 bis 6 Stunden für den Kühlschrank und bis zu 48 Stunden für einen gut gefüllten Gefrierschrank. Es sind Schätzungen. Im Zweifel wegwerfen.
 Food Standards Agency	Food Standards Agency
 Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen
+pc	Stk.
+1 row	1 Zeile
+{0} rows	{0} Zeilen
+1 new item	1 neuer Artikel
+{0} new items	{0} neue Artikel
+1 stock entry	1 Bestandseintrag
+{0} stock entries	{0} Bestandseinträge
+Imported {0}: {1}, {2}.	{0} importiert: {1}, {2}.
+Skipped {0} ({1}).	{0} übersprungen ({1}).
+line {0}: {1}	Zeile {0}: {1}
+1 person	1 Person
+{0} people	{0} Personen
+1 pet	1 Haustier
+{0} pets	{0} Haustiere
+1 day	1 Tag
+Your plan: {0} and {1}, {2}.	Dein Plan: {0} und {1}, {2}.
+Your plan: {0}, {1}.	Dein Plan: {0}, {1}.
+{0}, {1}.	{0}, {1}.
+Cash per adult, in small notes	Bargeld pro Erwachsenem, in kleinen Scheinen
+Cash per child, in small notes	Bargeld pro Kind, in kleinen Scheinen

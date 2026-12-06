@@ -10,7 +10,7 @@ use serde::Deserialize;
 
 use crate::country::rules::{find, Status, COUNTRIES};
 use crate::db::Store;
-use crate::i18n::{tr, trf};
+use crate::i18n::{tr, trf, trn};
 use crate::plan::pages::PLAN_PRESETS;
 use crate::web::form::opt_i64;
 use crate::web::respond::{back, not_saved, render, Flash, Res};
@@ -251,13 +251,15 @@ pub(super) struct DoneT {
 pub(super) async fn done_page(State(s): St) -> Res<Html<String>> {
     let (people, pets) = s.store.household_counts()?;
     let days = s.store.setting_int("days", 3).max(1);
+    let people_t = trn(people, "1 person", "{0} people");
+    let days_t = trn(days, "1 day", "{0} days");
     let summary = if pets > 0 {
         trf(
-            "Your plan: {0} people and {1} pets, {2} days.",
-            &[&people, &pets, &days],
+            "Your plan: {0} and {1}, {2}.",
+            &[&people_t, &trn(pets, "1 pet", "{0} pets"), &days_t],
         )
     } else {
-        trf("Your plan: {0} people, {1} days.", &[&people, &days])
+        trf("Your plan: {0}, {1}.", &[&people_t, &days_t])
     };
     render(DoneT {
         msg: None,

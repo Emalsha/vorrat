@@ -697,8 +697,6 @@ Buy the rest over time	Achetez le reste peu à peu
 Put what is missing on the shopping list and tick it off in the shop.	Mettez ce qui manque sur la liste de courses et cochez-le au magasin.
 Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat vous prévient avant que les produits n'expirent, pour que le stock reste frais : utilisez d'abord le plus ancien et remplacez-le.
 Go to the start page	Aller à la page d'accueil
-Your plan: {0} people, {1} days.	Votre plan : {0} personnes, {1} jours.
-Your plan: {0} people and {1} pets, {2} days.	Votre plan : {0} personnes et {1} animaux, {2} jours.
 each number must be 0 to 20	chaque nombre doit être entre 0 et 20
 the household needs at least one person	le foyer doit compter au moins une personne
 unknown country	pays inconnu
@@ -730,3 +728,23 @@ To pack something you already have, open it in the stock list and move it here.	
 The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	Les durées viennent de la Food Standards Agency britannique : jusqu'à 4 heures pour un réfrigérateur, jusqu'à 48 heures pour un congélateur plein et 24 pour un congélateur à moitié plein, portes fermées. Le centre allemand de conseil aux consommateurs indique 4 à 6 heures pour un réfrigérateur et jusqu'à 48 heures pour un congélateur bien rempli. Ce sont des estimations. En cas de doute, jetez.
 Food Standards Agency	Food Standards Agency
 Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen
+pc	pce
+1 row	1 ligne
+{0} rows	{0} lignes
+1 new item	1 nouvel article
+{0} new items	{0} nouveaux articles
+1 stock entry	1 entrée de stock
+{0} stock entries	{0} entrées de stock
+Imported {0}: {1}, {2}.	{0} importée(s) : {1}, {2}.
+Skipped {0} ({1}).	{0} ignorée(s) ({1}).
+line {0}: {1}	ligne {0} : {1}
+1 person	1 personne
+{0} people	{0} personnes
+1 pet	1 animal
+{0} pets	{0} animaux
+1 day	1 jour
+Your plan: {0} and {1}, {2}.	Votre plan : {0} et {1}, {2}.
+Your plan: {0}, {1}.	Votre plan : {0}, {1}.
+{0}, {1}.	{0}, {1}.
+Cash per adult, in small notes	Espèces par adulte, en petites coupures
+Cash per child, in small notes	Espèces par enfant, en petites coupures

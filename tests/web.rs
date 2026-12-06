@@ -1699,7 +1699,7 @@ async fn first_run_setup() {
     assert_eq!(loc(&r), "/welcome/done");
     assert_eq!(st.store.setting_int("days", 0), 10);
     let (_, body) = get(&app, "/welcome/done").await;
-    assert!(body.contains("3 people and 1 pets, 10 days"), "{body}");
+    assert!(body.contains("3 people and 1 pet, 10 days"), "{body}");
     let (_, body) = get(&app, "/").await;
     assert!(body.contains("Nothing in stock yet."), "{body}");
 }

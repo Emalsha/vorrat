@@ -7,6 +7,7 @@ use anyhow::{bail, Result};
 use chrono::NaiveDate;
 
 use crate::db::{Store, EXPORT_TABLES};
+use crate::i18n::{trf, trn};
 use crate::stock;
 use crate::stock::queries::{Item, NewItem};
 
@@ -199,21 +200,29 @@ pub struct ImportReport {
 
 impl ImportReport {
     pub fn summary(&self) -> String {
-        let mut s = format!(
-            "Imported {} rows: {} new items, {} stock entries",
-            self.rows, self.new_items, self.batches
+        let n = |v: usize| i64::try_from(v).unwrap_or(i64::MAX);
+        let mut s = trf(
+            "Imported {0}: {1}, {2}.",
+            &[
+                &trn(n(self.rows), "1 row", "{0} rows"),
+                &trn(n(self.new_items), "1 new item", "{0} new items"),
+                &trn(n(self.batches), "1 stock entry", "{0} stock entries"),
+            ],
         );
         if !self.skipped.is_empty() {
             let lines: Vec<String> = self
                 .skipped
                 .iter()
                 .take(5)
-                .map(|(l, w)| format!("line {l}: {w}"))
+                .map(|(l, w)| trf("line {0}: {1}", &[l, w]))
                 .collect();
-            s.push_str(&format!(
-                "; skipped {} ({})",
-                self.skipped.len(),
-                lines.join("; ")
+            s.push(' ');
+            s.push_str(&trf(
+                "Skipped {0} ({1}).",
+                &[
+                    &trn(n(self.skipped.len()), "1 row", "{0} rows"),
+                    &lines.join("; "),
+                ],
             ));
         }
         s

@@ -82,7 +82,7 @@ pub(super) async fn grab_bag_page(State(s): St, Query(f): Query<Flash>) -> Res<H
                                     "{} ({} {})",
                                     b.batch.item_name,
                                     fmt_qty(b.batch.qty),
-                                    crate::i18n::tr(&b.batch.unit)
+                                    crate::i18n::tr_unit(b.batch.qty, &b.batch.unit)
                                 );
                                 if let Some(e) = &b.batch.expires_on {
                                     t += &format!(" · {e}");

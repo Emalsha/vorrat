@@ -5,7 +5,7 @@ use axum::extract::{Form, Path, Query, State};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
-use crate::i18n::{tr, trf};
+use crate::i18n::trf;
 use crate::shopping::queries::ShoppingEntry;
 use crate::stock::rules::fmt_qty;
 use crate::web::respond::{back, done, not_saved, render, url_encode, Flash, Res};
@@ -49,7 +49,10 @@ pub(super) async fn shopping_page(State(s): St, Query(f): Query<Flash>) -> Res<H
                 c.target.label.clone(),
                 trf(
                     "{0} {1} missing now",
-                    &[&fmt_qty(c.missing), &tr(&c.target.unit)],
+                    &[
+                        &fmt_qty(c.missing),
+                        &crate::i18n::tr_unit(c.missing, &c.target.unit),
+                    ],
                 ),
             )
         })

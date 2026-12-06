@@ -7,7 +7,7 @@
     <button class="btn small primary" data-print>{{ "Print"|t }}</button>
   </div>
   <section class="printsheet">
-    <p><b>{{ people }} {% if people == 1 %}{{ "person"|t }}{% else %}{{ "people"|t }}{% endif %}, {{ days }} {{ "days"|t }}.</b> {{ "As of"|t }} {{ today }}. {{ pct }}% {{ "covered"|t }}{% if let Some(w) = weakest %}; {{ "weakest essential lasts"|t }} {{ w }} {{ "days"|t }}{% endif %}.</p>
+    <p><b>{{ head }}</b> {{ "As of"|t }} {{ today }}. {{ pct }}% {{ "covered"|t }}{% if let Some(w) = weakest %}; {{ "weakest essential lasts"|t }} {{ w }}{% endif %}.</p>
 
     <h2>{{ "Supplies"|t }}</h2>
     <table class="check">
@@ -25,7 +25,7 @@
     </ul>
 
     {% if !soon.is_empty() %}
-    <h2>{{ "Use first"|t }} ({{ days }} {{ "days"|t }})</h2>
+    <h2>{{ "Use first"|t }} ({{ days }})</h2>
     <table class="check">
       <tbody>
       {% for b in soon %}<tr><td>{{ b.name }}</td><td class="num">{{ b.qty }}</td><td class="num">{{ b.when }}</td></tr>{% endfor %}

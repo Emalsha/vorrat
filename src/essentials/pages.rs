@@ -146,7 +146,7 @@ pub(super) async fn essentials_page(State(s): St, Query(f): Query<Flash>) -> Res
                     stock: format!(
                         "{} {} · {}",
                         fmt_qty(m.have),
-                        tr(&m.item.unit),
+                        crate::i18n::tr_unit(m.have, &m.item.unit),
                         crate::i18n::trf("{0} a day", &[&fmt_qty(m.dose.per_day)])
                     ),
                     days: fmt_qty(m.days),

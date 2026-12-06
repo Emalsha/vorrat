@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use super::rules;
 use crate::essentials::queries::MED_FORMS;
-use crate::i18n::{tr, trf};
+use crate::i18n::{tr, tr_unit, trf};
 use crate::locations::queries::Location;
 use crate::stock::queries::{Attachment, Item, ItemQuery, NewItem, Sort, CATEGORIES, KINDS, UNITS};
 use crate::stock::rules::{fmt_qty, Dated, Status};
@@ -36,7 +36,7 @@ pub(crate) struct BatchRow {
 impl From<&Dated> for BatchRow {
     fn from(d: &Dated) -> Self {
         let b = &d.batch;
-        let mut sub = format!("{} {}", fmt_qty(b.qty), tr(&b.unit));
+        let mut sub = format!("{} {}", fmt_qty(b.qty), tr_unit(b.qty, &b.unit));
         if let Some(l) = &b.location_name {
             sub += &format!(" · {l}");
         }
@@ -74,7 +74,7 @@ pub(crate) struct ItemRow {
 
 impl From<&Item> for ItemRow {
     fn from(i: &Item) -> Self {
-        let mut sub = format!("{} {}", fmt_qty(i.total), tr(&i.unit));
+        let mut sub = format!("{} {}", fmt_qty(i.total), tr_unit(i.total, &i.unit));
         let mut detail = Vec::new();
         if i.min_qty > 0.0 {
             sub += &format!(" {} {}", tr("of min"), fmt_qty(i.min_qty));
@@ -95,7 +95,7 @@ impl From<&Item> for ItemRow {
             name: i.name.clone(),
             sub,
             count: fmt_qty(i.total),
-            unit: tr(&i.unit),
+            unit: tr_unit(i.total, &i.unit),
             detail: detail.join(" · "),
             status: {
                 let days = rules::days_left(i.next_expiry.as_deref(), db::today());
@@ -289,7 +289,11 @@ pub(super) async fn item_page(
             .as_deref()
             .and_then(essentials::rules::find)
             .map(|c| c.label),
-        total: fmt_qty(item.total),
+        total: format!(
+            "{} {}",
+            fmt_qty(item.total),
+            tr_unit(item.total, &item.unit)
+        ),
         min_qty: fmt_qty(item.min_qty),
         batches: batches.iter().map(BatchRow::from).collect(),
         history,
@@ -526,7 +530,8 @@ pub(super) async fn use_item(
     let to = safe_back(f.back.clone(), format!("/items/{id}"));
     let r = (|| -> anyhow::Result<(String, Option<String>)> {
         let waste = f.waste.is_some();
-        let cp = s.store.checkpoint(id)?;
+        let mut cp = s.store.checkpoint(id)?;
+        cp["back"] = to.clone().into();
         let taken = s.store.consume(
             id,
             opt_f64(&f.qty)?.unwrap_or(1.0),
@@ -552,9 +557,12 @@ pub(super) async fn use_item(
     }
 }
 
+/// Undoes an action and goes back to the page it was done on, or else the
+/// item's page.
 pub(super) async fn undo(State(s): St, Path(token): Path<String>) -> Response {
+    let from = s.store.undo_back(&token).ok().flatten();
     match s.store.undo(&token) {
-        Ok((Some(id), m)) => back(&format!("/items/{id}"), m),
+        Ok((Some(id), m)) => back(&safe_back(from, format!("/items/{id}")), m),
         Ok((None, m)) => back("/", m),
         Err(e) => back("/", format!("Not undone: {e}")),
     }
@@ -819,7 +827,7 @@ pub(super) async fn calendar(State(s): St, headers: axum::http::HeaderMap) -> Re
         let Some(d) = date(b.expires_on.as_deref()) else {
             continue;
         };
-        let qty = format!("{} {}", fmt_qty(b.qty), tr(&b.unit));
+        let qty = format!("{} {}", fmt_qty(b.qty), tr_unit(b.qty, &b.unit));
         let summary = if b.kind == "document" {
             tr("Renew a document")
         } else if b.category.as_deref() == Some("medicine") {
