@@ -30,6 +30,19 @@ pub fn to_base(value: f64, unit: &str) -> (Dim, f64) {
     }
 }
 
+/// What to multiply amounts by when an item's unit changes from `from` to
+/// `to`, or `None` when the two can't be converted (pieces to kilograms).
+pub fn unit_factor(from: &str, to: &str) -> Option<f64> {
+    let (a, one_from) = to_base(1.0, from);
+    let (b, one_to) = to_base(1.0, to);
+    match (a, b) {
+        _ if from == to => Some(1.0),
+        (Dim::Count, _) | (_, Dim::Count) => None,
+        (a, b) if a == b => Some(one_from / one_to),
+        _ => None,
+    }
+}
+
 pub fn days_left(expires_on: Option<&str>, today: NaiveDate) -> Option<i64> {
     let d = NaiveDate::parse_from_str(expires_on?, "%Y-%m-%d").ok()?;
     Some((d - today).num_days())

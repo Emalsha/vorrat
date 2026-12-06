@@ -436,7 +436,10 @@ impl Store {
     }
 
     /// Save the edit form. Rejects a barcode that belongs to another item.
-    pub fn update_item(&self, id: i64, f: NewItem) -> Result<()> {
+    /// A new unit of the same kind (kg to g) converts the stock, the minimum,
+    /// the history and the shopping list; returns false when the new unit
+    /// can't be converted, so the amounts stayed as they were.
+    pub fn update_item(&self, id: i64, f: NewItem) -> Result<bool> {
         let name = f.name.trim();
         if name.is_empty() {
             bail!("name is required");
@@ -455,7 +458,15 @@ impl Store {
             }
             self.release_barcode(code)?;
         }
-        self.c().execute(
+        let (old, amounts): (String, bool) = self.c().query_row(
+            "SELECT unit, min_qty > 0 OR EXISTS(SELECT 1 FROM batches WHERE item_id = ?1) FROM items WHERE id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        let factor = crate::stock::rules::unit_factor(&old, &unit);
+        let mut c = self.c();
+        let tx = c.transaction()?;
+        tx.execute(
             "UPDATE items SET name = ?1, kind = ?2, barcode = ?3, brand = ?4, category = ?5, unit = ?6, size = ?7,
                     size_unit = ?8, min_qty = ?9, default_location_id = ?10, notes = ?11, open_days = ?12,
                     no_cook = ?13
@@ -466,7 +477,28 @@ impl Store {
                 blank_to_none(f.notes), f.open_days.filter(|d| *d > 0), f.no_cook, id
             ],
         )?;
-        self.log(Some(id), "edit", None, None, None, None)
+        if let Some(k) = factor.filter(|k| *k != 1.0) {
+            tx.execute(
+                "UPDATE batches SET qty = qty * ?1 WHERE item_id = ?2",
+                params![k, id],
+            )?;
+            tx.execute(
+                "UPDATE items SET min_qty = min_qty * ?1 WHERE id = ?2",
+                params![k, id],
+            )?;
+            tx.execute(
+                "UPDATE events SET qty = qty * ?1 WHERE item_id = ?2 AND qty IS NOT NULL",
+                params![k, id],
+            )?;
+            tx.execute(
+                "UPDATE shopping SET qty = qty * ?1 WHERE item_id = ?2 AND qty IS NOT NULL",
+                params![k, id],
+            )?;
+        }
+        tx.commit()?;
+        drop(c);
+        self.log(Some(id), "edit", None, None, None, None)?;
+        Ok(factor.is_some() || !amounts)
     }
 
     pub fn set_image(&self, id: i64, image: Option<&str>) -> Result<()> {

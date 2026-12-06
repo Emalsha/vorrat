@@ -80,11 +80,6 @@ History	Historique
 No history.	Aucun historique.
 Delete item and all its stock	Supprimer l'article et tout son stock
 Counted in	Compté en
-Alert below	Alerte sous
-0 = no alert	0 = pas d'alerte
-Content per piece	Contenu par pièce
-e.g. 400	p. ex. 400
-Content per piece lets the emergency plan count a 400 g can as 0.4 kg.	Avec le contenu par pièce, le plan d'urgence compte une boîte de 400 g comme 0,4 kg.
 Once opened, use within (days)	Une fois ouvert, consommer sous (jours)
 e.g. 4 for milk; empty keeps the printed date	p. ex. 4 pour le lait ; vide = date imprimée
 Usual location	Emplacement habituel
@@ -711,3 +706,5 @@ the household needs at least one person	le foyer doit compter au moins une perso
 unknown country	pays inconnu
 Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Supprimer cet article ? Il disparaît du stock, du plan et de la liste de courses. Juste après, vous pouvez annuler.
 Yes, delete it	Oui, supprimer
+Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Minimum : sous ce seuil, Vorrat vous prévient et propose l'article pour la liste de courses. 0 signifie aucun avertissement.
+Saved. The amounts stayed as they were: these two units can't be converted.	Enregistré. Les quantités sont restées les mêmes : ces deux unités ne se convertissent pas.

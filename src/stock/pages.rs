@@ -355,6 +355,7 @@ struct AddT {
     similar: Vec<ItemRow>,
     kinds: &'static [&'static str],
     units: &'static [&'static str],
+    size_units: &'static [&'static str],
     categories: &'static [&'static str],
     locations: Vec<Location>,
 }
@@ -404,6 +405,7 @@ pub(super) async fn add_page(State(s): St, Query(mut p): Query<Prefill>) -> Res<
         undo: None,
         kinds: KINDS,
         units: UNITS,
+        size_units: &UNITS[1..],
         categories: CATEGORIES,
         locations: s.store.locations()?,
     })
@@ -673,7 +675,7 @@ pub(super) async fn edit_item(
     Path(id): Path<i64>,
     Form(f): Form<EditForm>,
 ) -> Response {
-    let r = (|| -> anyhow::Result<()> {
+    let r = (|| -> anyhow::Result<bool> {
         s.store.update_item(
             id,
             NewItem {
@@ -695,7 +697,11 @@ pub(super) async fn edit_item(
         )
     })();
     match r {
-        Ok(()) => back(&format!("/items/{id}"), "Saved"),
+        Ok(true) => back(&format!("/items/{id}"), "Saved"),
+        Ok(false) => back(
+            &format!("/items/{id}"),
+            "Saved. The amounts stayed as they were: these two units can't be converted.",
+        ),
         Err(e) => back(&format!("/items/{id}/edit"), not_saved(&e)),
     }
 }

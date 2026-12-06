@@ -1715,3 +1715,36 @@ async fn first_run_can_be_skipped() {
     let (_, body) = get(&app, "/").await;
     assert!(body.contains("Emergency readiness"), "{body}");
 }
+
+/// Changing kg to g converts the stock and the minimum; pieces to kg keeps
+/// the numbers and says so.
+#[tokio::test]
+async fn changing_the_unit_converts_amounts() {
+    let (app, st) = app();
+    post(
+        &app,
+        "/add",
+        "name=Rice&qty=2.5&unit=kg&min_qty=1",
+        "same-origin",
+    )
+    .await;
+    let id = st.store.all_items().unwrap()[0].id;
+    post(
+        &app,
+        &format!("/items/{id}/edit"),
+        "name=Rice&kind=food&unit=g&min_qty=1",
+        "same-origin",
+    )
+    .await;
+    let it = st.store.item(id).unwrap().unwrap();
+    assert_eq!((it.unit.as_str(), it.total), ("g", 2500.0));
+    let r = post(
+        &app,
+        &format!("/items/{id}/edit"),
+        "name=Rice&kind=food&unit=pcs&min_qty=1",
+        "same-origin",
+    )
+    .await;
+    assert!(loc(&r).contains("can"), "{}", loc(&r));
+    assert_eq!(st.store.item(id).unwrap().unwrap().total, 2500.0);
+}

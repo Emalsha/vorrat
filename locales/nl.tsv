@@ -80,11 +80,6 @@ History	Geschiedenis
 No history.	Geen geschiedenis.
 Delete item and all its stock	Artikel en alle voorraad verwijderen
 Counted in	Geteld in
-Alert below	Waarschuwen onder
-0 = no alert	0 = geen waarschuwing
-Content per piece	Inhoud per stuk
-e.g. 400	bijv. 400
-Content per piece lets the emergency plan count a 400 g can as 0.4 kg.	Met de inhoud per stuk telt het noodplan een blik van 400 g als 0,4 kg.
 Once opened, use within (days)	Na openen gebruiken binnen (dagen)
 e.g. 4 for milk; empty keeps the printed date	bijv. 4 voor melk; leeg = gedrukte datum
 Usual location	Vaste plek
@@ -711,3 +706,5 @@ the household needs at least one person	het huishouden heeft minstens één pers
 unknown country	onbekend land
 Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Dit artikel verwijderen? Het verdwijnt uit de voorraad, het plan en het boodschappenlijstje. Direct daarna kun je het ongedaan maken.
 Yes, delete it	Ja, verwijderen
+Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Minimum: zakt de voorraad hieronder, dan waarschuwt Vorrat en stelt het artikel voor het boodschappenlijstje voor. 0 betekent geen waarschuwing.
+Saved. The amounts stayed as they were: these two units can't be converted.	Opgeslagen. De hoeveelheden zijn gelijk gebleven: deze twee eenheden zijn niet om te rekenen.

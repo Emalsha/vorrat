@@ -80,11 +80,6 @@ History	Verlauf
 No history.	Kein Verlauf.
 Delete item and all its stock	Artikel und gesamten Bestand löschen
 Counted in	Gezählt in
-Alert below	Warnen unter
-0 = no alert	0 = keine Warnung
-Content per piece	Inhalt pro Stück
-e.g. 400	z. B. 400
-Content per piece lets the emergency plan count a 400 g can as 0.4 kg.	Mit dem Inhalt pro Stück zählt der Notfallplan eine 400-g-Dose als 0,4 kg.
 Once opened, use within (days)	Nach dem Öffnen verbrauchen innerhalb (Tage)
 e.g. 4 for milk; empty keeps the printed date	z. B. 4 für Milch; leer = aufgedrucktes Datum
 Usual location	Üblicher Lagerort
@@ -711,3 +706,5 @@ the household needs at least one person	der Haushalt braucht mindestens eine Per
 unknown country	unbekanntes Land
 Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Diesen Artikel löschen? Er verschwindet aus dem Bestand, dem Plan und der Einkaufsliste. Direkt danach kannst du es rückgängig machen.
 Yes, delete it	Ja, löschen
+Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Mindestmenge: Fällt der Bestand darunter, warnt Vorrat und schlägt den Artikel für die Einkaufsliste vor. 0 heißt keine Warnung.
+Saved. The amounts stayed as they were: these two units can't be converted.	Gespeichert. Die Mengen sind gleich geblieben: Diese beiden Einheiten lassen sich nicht umrechnen.

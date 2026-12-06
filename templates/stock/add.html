@@ -30,9 +30,10 @@
     <label>{{ "Brand"|t }} <input name="brand" value="{{ p.brand }}"></label>
     <div class="grid2">
       <label>{{ "Pack size"|t }} <input name="size" inputmode="decimal" placeholder="{{ "e.g. 1.5"|t }}" value="{{ p.size }}"></label>
-      <label>{{ "Pack unit"|t }} <select name="size_unit"><option value="">—</option>{% for u in units %}<option value="{{ u }}" {% if p.size_unit == **u %}selected{% endif %}>{{ u|t }}</option>{% endfor %}</select></label>
+      <label>{{ "Pack unit"|t }} <select name="size_unit"><option value="">—</option>{% for u in size_units %}<option value="{{ u }}" {% if p.size_unit == **u %}selected{% endif %}>{{ u|t }}</option>{% endfor %}</select></label>
     </div>
     <p class="muted small m0">{{ "Pack size lets \"6 pcs\" of 1.5 L bottles count as 9 L of water in the emergency plan."|t }}</p>
+    <p class="muted small m0">{{ "Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning."|t }}</p>
     <div class="grid2">
       <label>{{ "Barcode"|t }} <input name="barcode" inputmode="numeric" value="{{ p.barcode }}"></label>
       <label>{{ "Price"|t }} <input name="price" inputmode="decimal"></label>

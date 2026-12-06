@@ -11,14 +11,15 @@
         <label>{{ "Category"|t }} <select name="category"><option value="">—</option>{% for c in categories %}<option value="{{ c }}" {% if item.category.clone().unwrap_or_default() == **c %}selected{% endif %}>{{ c|t }}</option>{% endfor %}</select></label>
       </div>
       <div class="grid2">
-        <label>{{ "Counted in"|t }} <select name="unit">{% for u in units %}<option value="{{ u }}" {% if item.unit == **u %}selected{% endif %}>{{ u|t }}</option>{% endfor %}</select></label>
-        <label>{{ "Alert below"|t }} <input name="min_qty" inputmode="decimal" value="{{ min_qty }}" placeholder="{{ "0 = no alert"|t }}"></label>
+        <label>{{ "Unit"|t }} <select name="unit">{% for u in units %}<option value="{{ u }}" {% if item.unit == **u %}selected{% endif %}>{{ u|t }}</option>{% endfor %}</select></label>
+        <label>{{ "Minimum"|t }} <input name="min_qty" inputmode="decimal" value="{{ min_qty }}" placeholder="0"></label>
       </div>
       <div class="grid2">
-        <label>{{ "Content per piece"|t }} <input name="size" inputmode="decimal" value="{{ size }}" placeholder="{{ "e.g. 400"|t }}"></label>
-        <label>{{ "Unit"|t }} <select name="size_unit"><option value="">—</option>{% for u in size_units %}<option value="{{ u }}" {% if item.size_unit.clone().unwrap_or_default() == **u %}selected{% endif %}>{{ u|t }}</option>{% endfor %}</select></label>
+        <label>{{ "Pack size"|t }} <input name="size" inputmode="decimal" value="{{ size }}" placeholder="{{ "e.g. 1.5"|t }}"></label>
+        <label>{{ "Pack unit"|t }} <select name="size_unit"><option value="">—</option>{% for u in size_units %}<option value="{{ u }}" {% if item.size_unit.clone().unwrap_or_default() == **u %}selected{% endif %}>{{ u|t }}</option>{% endfor %}</select></label>
       </div>
-      <p class="muted small m0">{{ "Content per piece lets the emergency plan count a 400 g can as 0.4 kg."|t }}</p>
+      <p class="muted small m0">{{ "Pack size lets \"6 pcs\" of 1.5 L bottles count as 9 L of water in the emergency plan."|t }}</p>
+      <p class="muted small m0">{{ "Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning."|t }}</p>
       <label class="check-label"><input type="checkbox" name="no_cook" value="1"{% if item.no_cook %} checked{% endif %}> {{ "Can be eaten without cooking (for a power cut)"|t }}</label>
       <label>{{ "Once opened, use within (days)"|t }} <input name="open_days" inputmode="numeric" value="{{ open_days }}" placeholder="{{ "e.g. 4 for milk; empty keeps the printed date"|t }}"></label>
       <div class="grid2">
