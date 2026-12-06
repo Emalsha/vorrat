@@ -223,7 +223,6 @@ other	overig
 72 hours (EU)	72 uur (EU)
 1 week (Sweden, Switzerland)	1 week (Zweden, Zwitserland)
 10 days (Germany, BBK)	10 dagen (Duitsland, BBK)
-2 weeks	2 weken
 Torch and spare batteries	Zaklamp en reservebatterijen
 Battery or wind-up radio	Radio op batterijen of met slinger
 First-aid kit	EHBO-doos
@@ -491,7 +490,6 @@ Shown: {0}	Getoond: {0}
 Nothing matches.	Niets gevonden.
 Show everything	Alles tonen
 Needs attention	Aandacht nodig
-Nothing needs attention.	Niets vraagt nu aandacht.
 Expires soon	Verloopt binnenkort
 of {0} days	van {0} dagen
 Covered	Gedekt
@@ -667,3 +665,47 @@ barcode is empty or too long	de barcode is leeg of te lang
 a household can have at most 50 people and pets	een huishouden kan hoogstens 50 personen en dieren hebben
 a medicine	een medicijn
 a document	een document
+Nothing expires soon or runs low.	Niets verloopt binnenkort of raakt op.
+Nothing in stock yet.	Nog niets in voorraad.
+Add what you have	Voeg toe wat je hebt
+Welcome	Welkom
+Welcome to Vorrat	Welkom bij Vorrat
+Vorrat keeps track of what is in the house, warns you before things expire, and shows what is missing to get through a few days without shops, power or running water.	Vorrat houdt bij wat er in huis is, waarschuwt je voordat iets verloopt en laat zien wat er ontbreekt om een paar dagen zonder winkels, stroom of stromend water te kunnen.
+Everything stays on this device. No account, no tracking.	Alles blijft op dit apparaat. Geen account, geen tracking.
+Step 1 of 2	Stap 1 van 2
+Step 2 of 2	Stap 2 van 2
+Who lives here	Wie hier woont
+Adults	Volwassenen
+Children	Kinderen
+Dogs	Honden
+Cats	Katten
+Other pets	Andere huisdieren
+Not listed, or choose later	Niet in de lijst, of later kiezen
+The country decides which official guide the plan follows. You can add names, ages and needs later on the household page.	Het land bepaalt welke officiële gids het plan volgt. Namen, leeftijden en behoeften kun je later op de huishoudpagina toevoegen.
+Next	Volgende
+Skip and set up later	Overslaan en later instellen
+How many days to plan for	Voor hoeveel dagen je plant
+The official guide for {0} recommends {1} days.	De officiële gids voor {0} raadt {1} dagen aan.
+The official guide for {0} gives no number of days.	De officiële gids voor {0} noemt geen aantal dagen.
+Vorrat has not checked the guide for {0} yet, so it suggests no number of days.	Vorrat heeft de gids voor {0} nog niet gecontroleerd en stelt daarom geen aantal dagen voor.
+Public bodies in Europe recommend between 3 and 10 days.	Overheden in Europa raden 3 tot 10 dagen aan.
+Other	Anders
+Also use the guide's amounts for drinking water and cash	Ook de hoeveelheden uit de gids voor drinkwater en contant geld gebruiken
+Finish	Klaar
+You are set up	Je bent klaar
+You can change this at any time on the plan page.	Je kunt dit altijd wijzigen op de planpagina.
+What to do next	Wat nu
+Add what you already have	Voeg toe wat je al hebt
+Scan a barcode or type the name. Start with water and food that keeps.	Scan een barcode of typ de naam. Begin met water en houdbaar eten.
+See what is missing	Bekijk wat er ontbreekt
+The plan compares your stock with what the guides recommend for your household.	Het plan vergelijkt je voorraad met wat de gidsen voor je huishouden aanraden.
+Open the plan	Plan openen
+Buy the rest over time	Koop de rest geleidelijk
+Put what is missing on the shopping list and tick it off in the shop.	Zet wat ontbreekt op het boodschappenlijstje en vink het af in de winkel.
+Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat waarschuwt je voordat iets verloopt, zodat de voorraad vers blijft: gebruik het oudste eerst en vervang het.
+Go to the start page	Naar de startpagina
+Your plan: {0} people, {1} days.	Je plan: {0} personen, {1} dagen.
+Your plan: {0} people and {1} pets, {2} days.	Je plan: {0} personen en {1} huisdieren, {2} dagen.
+each number must be 0 to 20	elk getal moet tussen 0 en 20 liggen
+the household needs at least one person	het huishouden heeft minstens één persoon nodig
+unknown country	onbekend land

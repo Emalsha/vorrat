@@ -223,7 +223,6 @@ other	autre
 72 hours (EU)	72 heures (UE)
 1 week (Sweden, Switzerland)	1 semaine (Suède, Suisse)
 10 days (Germany, BBK)	10 jours (Allemagne, BBK)
-2 weeks	2 semaines
 Torch and spare batteries	Lampe de poche et piles de rechange
 Battery or wind-up radio	Radio à piles ou à manivelle
 First-aid kit	Trousse de premiers secours
@@ -491,7 +490,6 @@ Shown: {0}	Affichés : {0}
 Nothing matches.	Aucun résultat.
 Show everything	Tout afficher
 Needs attention	À traiter
-Nothing needs attention.	Rien à traiter pour le moment.
 Expires soon	Expire bientôt
 of {0} days	sur {0} jours
 Covered	Couvert
@@ -667,3 +665,47 @@ barcode is empty or too long	le code-barres est vide ou trop long
 a household can have at most 50 people and pets	un foyer peut compter au plus 50 personnes et animaux
 a medicine	un médicament
 a document	un document
+Nothing expires soon or runs low.	Rien n'expire bientôt ni ne s'épuise.
+Nothing in stock yet.	Rien en stock pour l'instant.
+Add what you have	Ajoutez ce que vous avez
+Welcome	Bienvenue
+Welcome to Vorrat	Bienvenue dans Vorrat
+Vorrat keeps track of what is in the house, warns you before things expire, and shows what is missing to get through a few days without shops, power or running water.	Vorrat suit ce qu'il y a à la maison, vous prévient avant que les produits n'expirent et montre ce qui manque pour tenir quelques jours sans magasins, électricité ni eau courante.
+Everything stays on this device. No account, no tracking.	Tout reste sur cet appareil. Pas de compte, pas de suivi.
+Step 1 of 2	Étape 1 sur 2
+Step 2 of 2	Étape 2 sur 2
+Who lives here	Qui vit ici
+Adults	Adultes
+Children	Enfants
+Dogs	Chiens
+Cats	Chats
+Other pets	Autres animaux
+Not listed, or choose later	Absent de la liste, ou choisir plus tard
+The country decides which official guide the plan follows. You can add names, ages and needs later on the household page.	Le pays détermine le guide officiel que suit le plan. Vous pourrez ajouter les noms, âges et besoins plus tard sur la page du foyer.
+Next	Suivant
+Skip and set up later	Passer et configurer plus tard
+How many days to plan for	Pour combien de jours prévoir
+The official guide for {0} recommends {1} days.	Le guide officiel pour {0} recommande {1} jours.
+The official guide for {0} gives no number of days.	Le guide officiel pour {0} ne donne pas de nombre de jours.
+Vorrat has not checked the guide for {0} yet, so it suggests no number of days.	Vorrat n'a pas encore vérifié le guide pour {0} et ne propose donc pas de nombre de jours.
+Public bodies in Europe recommend between 3 and 10 days.	Les autorités en Europe recommandent entre 3 et 10 jours.
+Other	Autre
+Also use the guide's amounts for drinking water and cash	Utiliser aussi les quantités du guide pour l'eau potable et l'argent liquide
+Finish	Terminer
+You are set up	Tout est prêt
+You can change this at any time on the plan page.	Vous pouvez le modifier à tout moment sur la page du plan.
+What to do next	Et maintenant
+Add what you already have	Ajoutez ce que vous avez déjà
+Scan a barcode or type the name. Start with water and food that keeps.	Scannez un code-barres ou saisissez le nom. Commencez par l'eau et les aliments qui se conservent.
+See what is missing	Voyez ce qui manque
+The plan compares your stock with what the guides recommend for your household.	Le plan compare votre stock à ce que les guides recommandent pour votre foyer.
+Open the plan	Ouvrir le plan
+Buy the rest over time	Achetez le reste peu à peu
+Put what is missing on the shopping list and tick it off in the shop.	Mettez ce qui manque sur la liste de courses et cochez-le au magasin.
+Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat vous prévient avant que les produits n'expirent, pour que le stock reste frais : utilisez d'abord le plus ancien et remplacez-le.
+Go to the start page	Aller à la page d'accueil
+Your plan: {0} people, {1} days.	Votre plan : {0} personnes, {1} jours.
+Your plan: {0} people and {1} pets, {2} days.	Votre plan : {0} personnes et {1} animaux, {2} jours.
+each number must be 0 to 20	chaque nombre doit être entre 0 et 20
+the household needs at least one person	le foyer doit compter au moins une personne
+unknown country	pays inconnu

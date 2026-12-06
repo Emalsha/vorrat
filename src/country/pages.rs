@@ -7,6 +7,7 @@ use axum::response::{Html, Response};
 use serde::Deserialize;
 
 use crate::country::rules::{self, Changes, Country, Status, COUNTRIES};
+use crate::db::Store;
 use crate::i18n::{tr, trf};
 use crate::stock::rules::fmt_qty;
 use crate::web::respond::{done, render, Flash, Res};
@@ -135,38 +136,44 @@ pub(super) async fn apply(State(s): St) -> Response {
         (|| {
             let code = s.store.setting("country")?.unwrap_or_default();
             let c = rules::find(&code).ok_or_else(|| anyhow::anyhow!("choose a country first"))?;
-            let days = s.store.setting_int("days", 14).max(1);
-            let targets = s.store.targets()?;
-            let ch = rules::changes(c, days, &targets);
-            if let Some((_, to)) = ch.days {
-                s.store.set_setting("days", &to.to_string())?;
-            }
-            if let Some((id, _, to)) = ch.water {
-                match id.and_then(|id| targets.iter().find(|t| t.id == id)) {
-                    Some(t) => {
-                        s.store
-                            .update_target(t.id, &t.label, &t.category, &t.mode, to, &t.unit)?
-                    }
-                    None => {
-                        s.store.add_target(
-                            "Drinking water & drinks",
-                            "water",
-                            "per_person_day",
-                            to,
-                            "L",
-                        )?;
-                    }
-                }
-            }
-            for (mode, amount, unit) in &ch.cash {
-                s.store
-                    .add_target("Cash in small notes", "cash", mode, *amount, unit)?;
-            }
-            Ok(if ch.is_empty() {
-                "Nothing to change".into()
-            } else {
+            Ok(if use_numbers(&s.store, c, true)? {
                 "The plan now follows your country's guide".into()
+            } else {
+                "Nothing to change".into()
             })
         })(),
     )
+}
+
+/// Puts a country's numbers into the plan: the drinking-water amount, the
+/// cash amounts and, with `days`, the plan length. Returns whether anything
+/// changed.
+pub(crate) fn use_numbers(store: &Store, c: &Country, days: bool) -> anyhow::Result<bool> {
+    let now = store.setting_int("days", 14).max(1);
+    let targets = store.targets()?;
+    let mut ch = rules::changes(c, now, &targets);
+    if !days {
+        ch.days = None;
+    }
+    if let Some((_, to)) = ch.days {
+        store.set_setting("days", &to.to_string())?;
+    }
+    if let Some((id, _, to)) = ch.water {
+        match id.and_then(|id| targets.iter().find(|t| t.id == id)) {
+            Some(t) => store.update_target(t.id, &t.label, &t.category, &t.mode, to, &t.unit)?,
+            None => {
+                store.add_target(
+                    "Drinking water & drinks",
+                    "water",
+                    "per_person_day",
+                    to,
+                    "L",
+                )?;
+            }
+        }
+    }
+    for (mode, amount, unit) in &ch.cash {
+        store.add_target("Cash in small notes", "cash", mode, *amount, unit)?;
+    }
+    Ok(!ch.is_empty())
 }

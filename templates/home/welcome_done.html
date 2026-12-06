@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ "Welcome"|t }} · Vorrat{% endblock %}
+{% block heading %}{{ "You are set up"|t }}{% endblock %}
+{% block content %}
+<div class="cols">
+  <div class="col">
+  <p class="mt"><b>{{ summary }}</b> {{ "You can change this at any time on the plan page."|t }}</p>
+  <h2>{{ "What to do next"|t }}</h2>
+  <ol class="card list steps">
+    <li class="pad stack"><b>{{ "Add what you already have"|t }}</b><span class="muted small">{{ "Scan a barcode or type the name. Start with water and food that keeps."|t }}</span><a class="btn primary" href="/scan">{{ "Scan to add"|t }}</a></li>
+    <li class="pad stack"><b>{{ "See what is missing"|t }}</b><span class="muted small">{{ "The plan compares your stock with what the guides recommend for your household."|t }}</span><a class="btn" href="/plan">{{ "Open the plan"|t }}</a></li>
+    <li class="pad stack"><b>{{ "Buy the rest over time"|t }}</b><span class="muted small">{{ "Put what is missing on the shopping list and tick it off in the shop."|t }}</span><a class="btn" href="/shopping">{{ "Shopping list"|t }}</a></li>
+  </ol>
+  <p class="muted small">{{ "Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it."|t }}</p>
+  <p><a class="btn block" href="/">{{ "Go to the start page"|t }}</a></p>
+  </div>
+</div>
+{% endblock %}

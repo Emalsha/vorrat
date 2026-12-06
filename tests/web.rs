@@ -863,6 +863,7 @@ async fn get_lang(app: &axum::Router, uri: &str, lang: &str) -> String {
 #[tokio::test]
 async fn german_from_the_browser_or_the_setting() {
     let (app, st) = app();
+    st.store.set_setting("welcome", "done").unwrap();
     let body = get_lang(&app, "/", "de-DE,de;q=0.9").await;
     assert!(body.contains("<html lang=\"de\">"));
     assert!(body.contains("Bestand") && body.contains("Notfallvorsorge"));
@@ -1665,4 +1666,45 @@ async fn the_kit_check_is_recorded_on_the_plan_page() {
         Some(common::today().to_string())
     );
     assert!(get(&app, "/plan").await.1.contains("Last checked"));
+}
+
+/// A first run shows the setup on the home page. It sets the household, the
+/// country and the plan length, then the home page is back.
+#[tokio::test]
+async fn first_run_setup() {
+    let (app, st) = app();
+    let (_, body) = get(&app, "/").await;
+    assert!(body.contains("Step 1 of 2"), "{body}");
+    let r = post(
+        &app,
+        "/welcome",
+        "adults=1&children=2&dogs=1&cats=0&pets=0&country=DE",
+        "same-origin",
+    )
+    .await;
+    assert_eq!(loc(&r), "/welcome/length");
+    assert_eq!(st.store.household_counts().unwrap(), (3, 1));
+    let (_, body) = get(&app, "/welcome/length").await;
+    assert!(body.contains("recommends 10 days"), "{body}");
+    let r = post(&app, "/welcome/length", "days=other&other=0", "same-origin").await;
+    assert!(loc(&r).starts_with("/welcome/length?msg="));
+    let r = post(&app, "/welcome/length", "days=10&numbers=1", "same-origin").await;
+    assert_eq!(loc(&r), "/welcome/done");
+    assert_eq!(st.store.setting_int("days", 0), 10);
+    let (_, body) = get(&app, "/welcome/done").await;
+    assert!(body.contains("3 people and 1 pets, 10 days"), "{body}");
+    let (_, body) = get(&app, "/").await;
+    assert!(body.contains("Nothing in stock yet."), "{body}");
+}
+
+/// Nobody can be left without a person, and skipping keeps the household.
+#[tokio::test]
+async fn first_run_can_be_skipped() {
+    let (app, st) = app();
+    let r = post(&app, "/welcome", "adults=0&children=0", "same-origin").await;
+    assert!(loc(&r).starts_with("/welcome?msg="));
+    assert_eq!(st.store.household_counts().unwrap().0, 2);
+    post(&app, "/welcome/skip", "", "same-origin").await;
+    let (_, body) = get(&app, "/").await;
+    assert!(body.contains("Emergency readiness"), "{body}");
 }

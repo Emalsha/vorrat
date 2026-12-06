@@ -309,3 +309,8 @@ p.pre { white-space: pre-line; }
   header.top { position: static; }
   h2 { break-after: avoid; }
 }
+
+/* Radio choices in a form: one per line, each a full-width tap target. */
+fieldset.choices { border: 0; padding: 0; margin: 0; display: grid; }
+fieldset.choices label { min-height: 48px; border-bottom: 1px solid var(--line); }
+ol.steps { padding: 0; list-style: none; }

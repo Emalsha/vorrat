@@ -375,11 +375,10 @@ pub(super) async fn plan_print(State(s): St) -> Res<Html<String>> {
 
 /// Days of self-sufficiency that public bodies in Europe recommend. Only the
 /// length: quantities stay with the household's own targets.
-const PLAN_PRESETS: &[(i64, &str)] = &[
+pub(crate) const PLAN_PRESETS: &[(i64, &str)] = &[
     (3, "72 hours (EU)"),
     (7, "1 week (Sweden, Switzerland)"),
     (10, "10 days (Germany, BBK)"),
-    (14, "2 weeks"),
 ];
 
 #[derive(Deserialize)]

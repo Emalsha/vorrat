@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ "Welcome"|t }} · Vorrat{% endblock %}
+{% block heading %}{{ "Welcome to Vorrat"|t }}{% endblock %}
+{% block content %}
+<div class="cols">
+  <div class="col">
+  <p class="mt">{{ "Vorrat keeps track of what is in the house, warns you before things expire, and shows what is missing to get through a few days without shops, power or running water."|t }}</p>
+  <p class="muted small">{{ "Everything stays on this device. No account, no tracking."|t }}</p>
+  <p class="small"><b>{{ "Step 1 of 2"|t }}</b> · {{ "Who lives here"|t }}</p>
+  <form method="post" action="/welcome" class="card pad stack">
+    <div class="grid2">
+      {% for (field, label, n) in counts %}
+      <label>{{ label|t }} <input name="{{ field }}" type="number" inputmode="numeric" min="0" max="20" value="{{ n }}"></label>
+      {% endfor %}
+    </div>
+    <label>{{ "Country"|t }} <select name="country"><option value="">{{ "Not listed, or choose later"|t }}</option>{% for (code, name) in countries %}<option value="{{ code }}" {% if country == **code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <p class="muted small m0">{{ "The country decides which official guide the plan follows. You can add names, ages and needs later on the household page."|t }}</p>
+    <button class="btn primary block big">{{ "Next"|t }}</button>
+  </form>
+  <form method="post" action="/welcome/skip" class="mt"><button class="btn block">{{ "Skip and set up later"|t }}</button></form>
+  </div>
+</div>
+{% endblock %}

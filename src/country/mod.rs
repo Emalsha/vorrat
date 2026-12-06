@@ -2,6 +2,8 @@
 //! authority's plan length and drinking-water amount.
 
 mod pages;
+
+pub(crate) use pages::use_numbers;
 pub mod rules;
 
 use std::sync::Arc;
