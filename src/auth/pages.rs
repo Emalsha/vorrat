@@ -32,7 +32,7 @@ pub(crate) async fn sign_in(State(s): St, req: Request, next: Next) -> Response 
         .headers()
         .get(header::COOKIE)
         .and_then(|v| v.to_str().ok());
-    if auth::token_from(cookies).is_some_and(|t| s.sessions.valid(t)) {
+    if auth::token_from(cookies).is_some_and(|t| s.sessions.valid(&s.store, t)) {
         return next.run(req).await;
     }
     if req.method() == Method::GET && !path.starts_with("/api/") {
@@ -121,7 +121,7 @@ pub(super) async fn login(State(s): St, Form(f): Form<LoginForm>) -> Response {
         return again("Wrong password");
     }
     s.sessions.succeeded();
-    let Some(token) = s.sessions.create() else {
+    let Some(token) = s.sessions.create(&s.store) else {
         return again("Could not start a session");
     };
     let secure = if s.cfg.public_url.starts_with("https://") {
@@ -140,7 +140,7 @@ pub(super) async fn login(State(s): St, Form(f): Form<LoginForm>) -> Response {
 pub(super) async fn logout(State(s): St, headers: HeaderMap) -> Response {
     let cookies = headers.get(header::COOKIE).and_then(|v| v.to_str().ok());
     if let Some(t) = auth::token_from(cookies) {
-        s.sessions.end(t);
+        s.sessions.end(&s.store, t);
     }
     (
         [(

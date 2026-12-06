@@ -1,6 +1,7 @@
 //! Changes to stock that must not lose anything: deleted rows are only
 //! marked, the pages stop showing them and an item comes back with Undo;
-//! moving part of a batch splits it without losing dates or price.
+//! moving part of a batch splits it without losing dates or price; sign-in
+//! sessions outlive a restart.
 
 mod common;
 
@@ -121,4 +122,22 @@ fn moving_part_of_a_batch_splits_it() {
         .unwrap()
         .iter()
         .all(|x| x.location_id == Some(bag)));
+}
+
+/// A session outlives the server process, and the database holds only a hash
+/// of its token.
+#[test]
+fn sessions_survive_a_restart() {
+    let s = store();
+    let token = vorrat::auth::Sessions::default().create(&s).unwrap();
+    let after_restart = vorrat::auth::Sessions::default();
+    assert!(after_restart.valid(&s, &token));
+    assert!(!after_restart.valid(&s, "not-a-token"));
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("copy.db");
+    s.backup_to(&copy).unwrap();
+    let bytes = std::fs::read(&copy).unwrap();
+    assert!(!bytes.windows(token.len()).any(|w| w == token.as_bytes()));
+    after_restart.end(&s, &token);
+    assert!(!after_restart.valid(&s, &token));
 }
