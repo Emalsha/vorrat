@@ -36,7 +36,18 @@
       <div class="flex pad pt0">
         <form method="post" action="/batches/{{ b.id }}/open" class="inline"><button class="btn small">{{ "Opened"|t }}</button></form>
         <form method="post" action="/batches/{{ b.id }}/delete" class="inline"><input type="hidden" name="back" value="{{ back_to }}"><button class="btn small danger">{{ "Remove batch"|t }}</button></form>
-      </div></li>
+      </div>
+      {% if !locations.is_empty() %}<details class="pad pt0">
+        <summary class="row-line between"><b>{{ "Move to another place"|t }}</b>{% let icon = "chev" %}{% include "_icon.html" %}</summary>
+        <form method="post" action="/batches/{{ b.id }}/move" class="stack mt">
+          <div class="grid2">
+            <label>{{ "To"|t }} <select name="location_id" required><option value="">—</option>{% for l in locations %}<option value="{{ l.id }}">{{ l.path }}</option>{% endfor %}</select></label>
+            <label>{{ "Quantity"|t }} <input name="qty" inputmode="decimal" value="{{ b.qty }}"></label>
+          </div>
+          <p class="muted small m0">{{ "Grab bags are places too, so this also packs a bag."|t }}</p>
+          <button class="btn small primary">{{ "Move"|t }}</button>
+        </form>
+      </details>{% endif %}</li>
     {% else %}<li class="empty">{{ "None in stock."|t }}</li>{% endfor %}
   </ul></div>
 

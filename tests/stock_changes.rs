@@ -1,5 +1,6 @@
-//! Nothing a person deletes is erased: deleted rows are only marked, the pages
-//! stop showing them, and an item comes back with Undo.
+//! Changes to stock that must not lose anything: deleted rows are only
+//! marked, the pages stop showing them and an item comes back with Undo;
+//! moving part of a batch splits it without losing dates or price.
 
 mod common;
 
@@ -93,4 +94,31 @@ fn places_people_targets_and_entries_are_only_marked() {
     s.clear_shopping_done().unwrap();
     assert!(s.shopping().unwrap().is_empty());
     assert_eq!(count(&s, "shopping"), 1);
+}
+
+#[test]
+fn moving_part_of_a_batch_splits_it() {
+    let s = store();
+    let bag = s.add_location("Bag", None).unwrap();
+    let rice = item(&s, "Rice");
+    let b = s.add_batch(rice, 4.0, d(30), None, Some(8.0)).unwrap();
+    s.move_batch(b, bag, 1.0).unwrap();
+    let mut v = s.batches(Some(rice)).unwrap();
+    v.sort_by(|x, y| x.qty.total_cmp(&y.qty));
+    assert_eq!(
+        (v[0].qty, v[0].location_id, v[0].price),
+        (1.0, Some(bag), Some(2.0))
+    );
+    assert_eq!(
+        (v[1].qty, v[1].location_id, v[1].price),
+        (3.0, None, Some(6.0))
+    );
+    assert_eq!(v[0].expires_on, v[1].expires_on);
+    assert!(s.move_batch(b, bag, 5.0).is_err());
+    s.move_batch(b, bag, 3.0).unwrap();
+    assert!(s
+        .batches(Some(rice))
+        .unwrap()
+        .iter()
+        .all(|x| x.location_id == Some(bag)));
 }

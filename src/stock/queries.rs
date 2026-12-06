@@ -722,6 +722,57 @@ impl Store {
             .optional()?)
     }
 
+    /// Moves `qty` of a batch to another place. Moving part of it splits the
+    /// batch: both keep the dates, and the price is shared by quantity.
+    /// Returns the item's id.
+    pub fn move_batch(&self, batch_id: i64, location_id: i64, qty: f64) -> Result<i64> {
+        let mut c = self.c();
+        let tx = c.transaction()?;
+        let place: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM live_locations WHERE id = ?1)",
+            [location_id],
+            |r| r.get(0),
+        )?;
+        if !place {
+            bail!("choose a place");
+        }
+        let (item_id, have, price): (i64, f64, Option<f64>) = tx
+            .query_row(
+                "SELECT item_id, qty, price FROM batches WHERE id = ?1",
+                [batch_id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?
+            .ok_or_else(|| anyhow::anyhow!("no such batch"))?;
+        if !(qty.is_finite() && qty > 0.0) {
+            bail!("quantity must be positive");
+        }
+        if qty > have + 1e-9 {
+            bail!("you can move at most what the batch holds");
+        }
+        if qty >= have - 1e-9 {
+            tx.execute(
+                "UPDATE batches SET location_id = ?1 WHERE id = ?2",
+                params![location_id, batch_id],
+            )?;
+        } else {
+            let share = price.map(|p| p * qty / have);
+            tx.execute(
+                "UPDATE batches SET qty = qty - ?1, price = price - ?2 WHERE id = ?3",
+                params![qty, share, batch_id],
+            )?;
+            tx.execute(
+                "INSERT INTO batches (item_id, location_id, qty, expires_on, added_on, opened_on, price, note)
+                 SELECT item_id, ?1, ?2, expires_on, added_on, opened_on, ?3, note FROM batches WHERE id = ?4",
+                params![location_id, qty, share, batch_id],
+            )?;
+        }
+        tx.commit()?;
+        drop(c);
+        self.log(Some(item_id), "move", Some(qty), None, None, None)?;
+        Ok(item_id)
+    }
+
     /// Mark a batch opened. If the item says "use within N days once opened",
     /// the date moves up to today + N (never later than the printed date), and
     /// its reminders restart. Returns the new date if it changed.

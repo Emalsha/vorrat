@@ -719,3 +719,12 @@ Make a new address	Créer une nouvelle adresse
 New calendar address made. Subscribe again with it.	Nouvelle adresse de calendrier créée. Abonnez-vous à nouveau avec elle.
 Already on the list	Déjà sur la liste
 {0} {1} missing now	il manque {0} {1}
+Move to another place	Déplacer ailleurs
+To	Vers
+Grab bags are places too, so this also packs a bag.	Les sacs d'urgence sont aussi des emplacements : cela permet aussi de préparer un sac.
+Move	Déplacer
+move	déplacé
+Moved {0} to {1}	{0} déplacé vers {1}
+choose a place	choisissez un emplacement
+you can move at most what the batch holds	vous pouvez déplacer au plus ce que contient le lot
+To pack something you already have, open it in the stock list and move it here.	Pour emballer quelque chose que vous avez déjà, ouvrez-le dans le stock et déplacez-le ici.

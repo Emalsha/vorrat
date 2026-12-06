@@ -560,6 +560,43 @@ pub(super) async fn undo(State(s): St, Path(token): Path<String>) -> Response {
     }
 }
 
+#[derive(Deserialize)]
+pub(super) struct MoveForm {
+    location_id: Option<String>,
+    qty: Option<String>,
+}
+
+/// Moves stock to another place, all of a batch or part of it. Undo puts it
+/// back.
+pub(super) async fn move_batch(
+    State(s): St,
+    Path(id): Path<i64>,
+    Form(f): Form<MoveForm>,
+) -> Response {
+    let r = (|| -> anyhow::Result<(i64, String, String)> {
+        let Some((item_id, _)) = s.store.batch(id)? else {
+            anyhow::bail!("no such batch")
+        };
+        let to = opt_i64(&f.location_id).ok_or_else(|| anyhow::anyhow!("choose a place"))?;
+        let qty = opt_f64(&f.qty)?.ok_or_else(|| anyhow::anyhow!("quantity must be positive"))?;
+        let cp = s.store.checkpoint(item_id)?;
+        s.store.move_batch(id, to, qty)?;
+        let place = s
+            .store
+            .locations()?
+            .into_iter()
+            .find(|l| l.id == to)
+            .map(|l| l.path)
+            .unwrap_or_default();
+        let msg = trf("Moved {0} to {1}", &[&fmt_qty(qty), &place]);
+        Ok((item_id, msg.clone(), s.store.save_undo(cp, &msg)?))
+    })();
+    match r {
+        Ok((item, m, token)) => back_undo(&format!("/items/{item}"), m, &token),
+        Err(e) => back("/", not_saved(&e)),
+    }
+}
+
 pub(super) async fn open_batch(State(s): St, Path(id): Path<i64>) -> Response {
     let r = (|| -> anyhow::Result<(i64, String)> {
         let Some((item_id, _)) = s.store.batch(id)? else {
