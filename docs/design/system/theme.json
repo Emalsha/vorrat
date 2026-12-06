@@ -1,25 +1,25 @@
 {
   "token": {
-    "colorPrimary": "#141414",
-    "colorSuccess": "#1f4fa0",
-    "colorWarning": "#f2b705",
-    "colorError": "#c0261d",
-    "colorInfo": "#1f4fa0",
-    "colorTextBase": "#141414",
-    "colorBgBase": "#ffffff",
-    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, sans-serif",
-    "fontFamilyCode": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+    "colorPrimary": "#171717",
+    "colorSuccess": "#171717",
+    "colorWarning": "#f3e3b4",
+    "colorError": "#b83b30",
+    "colorInfo": "#171717",
+    "colorTextBase": "#171717",
+    "colorBgBase": "#faf9f7",
+    "fontFamily": "Arimo, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "fontFamilyCode": "'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
     "fontSize": 16,
-    "borderRadius": 0,
+    "borderRadius": 4,
     "sizeUnit": 4,
     "sizeStep": 4,
     "controlHeight": 48,
-    "lineWidth": 2,
+    "lineWidth": 1,
     "motionUnit": 0.1,
     "motionBase": 0,
     "wireframe": false,
     "motion": false,
-    "colorLink": "#141414"
+    "colorLink": "#171717"
   },
   "algorithm": "default"
 }

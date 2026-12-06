@@ -41,31 +41,38 @@ app follows.
 
 | `DESIGN.md` | `static/app.css` | Light | Dark |
 |---|---|---|---|
-| Paper (background) | `--bg` | `#eeede9` | `#121212` |
-| Card (surface) | `--surface` | `#ffffff` | `#1d1d1c` |
-| Ink (foreground, rules, primary button) | `--ink`, `--accent` | `#141414` | `#f0efea` |
-| Text on Ink | `--accent-ink` | `#ffffff` | `#121212` |
-| Ink 2 (muted) | `--ink-2` | `#4d4c48` | `#b3b1ab` |
-| Line (hairlines) | `--line` | `#d9d8d3` | `#343432` |
-| Field (control edges) | `--field` | `#6b6a66` | `#8a8984` |
-| Track (empty part of a bar) | `--track` | `#d9d8d3` | `#3a3a38` |
-| Hover fill of secondary buttons | `--accent-soft` | `#e2e1dc` | `#2c2c2a` |
-| Signal Blue (covered, focus ring) | `--ok`, `--focus` | `#1f4fa0` | `#86a8ee` |
-| Signal Yellow (soon, low; triangle fill only) | `--yellow` | `#f2b705` | `#f2b705` |
-| Signal Red (expired, missing, destructive) | `--crit` | `#c0261d` | `#ff7b6e` |
-| Demo and offline band | `--banner` / `--banner-ink` | `#141414` / `#ffffff` | `#f0efea` / `#121212` |
+| Paper (background, header) | `--bg` | `#f5f4f1` | `#141413` |
+| Card (panels, cards, navigation) | `--surface` | `#faf9f7` | `#1c1b19` |
+| White (inputs, outline buttons) | `--raised` | `#ffffff` | `#1c1b19` |
+| Ink (text, panel edge) | `--ink` | `#171717` | `#f2f0ec` |
+| Primary button, current-place bar | `--accent` | `#111111` | `#ffffff` |
+| Text on the primary button | `--accent-ink` | `#ffffff` | `#111111` |
+| Ink 2 (muted) | `--ink-2` | `#595956` | `#a8a6a0` |
+| Line (hairlines) | `--line` | `#d9d7d4` | `#33312d` |
+| Field (input edges) | `--field` | `#6b6a66` | `#8a8984` |
+| Band (demo note, count tags, empty bar) | `--band`, `--track` | `#e5e4e0` | `#242320` / `#2e2d29` |
+| Soft button fill and its hover | `--accent-soft` / `--accent-hover` | `#e5e4e0` / `#d8d6d0` | `#2e2d29` / `#3b3934` |
+| Covered (calm, stays Ink) | `--ok` | `#171717` | `#f2f0ec` |
+| Soon (triangle fill, first gap tag) | `--yellow` | `#f3e3b4` | `#f3e3b4` |
+| Alert (expired, not covered, destructive) | `--crit` | `#b83b30` | `#ee756a` |
+| "Not yet covered" label | `--warn-ink` | `#9e4236` | `#e5938a` |
+| Gap tag tints | `--tint-a` / `--tint-b` / `--tint-c` | `#f3e3b4` / `#f2c5c0` / `#f0d6d0` | `#463c22` / `#4b2a27` / `#422b28` |
+| Focus outline | `--focus` | `#111111` | `#ffffff` |
+| Demo and offline band | `--banner` / `--banner-ink` | `#e5e4e0` / `#171717` | `#242320` / `#f2f0ec` |
 | Spacing 4, 8, 12, 16, 24, 32 px | `--s1` … `--s6` | | |
-| Rules and control edges 2 px | `--rule` | | |
+| Panel edge 2 px, hairlines 1 px | `--rule` / `--hair` | | |
+| Radius 10 / 4 / 2 px | `--r-panel` / `--r-btn` / `--r-chip` | | |
 | Tap targets 48 / 40 px, rows 56 px | `--target` / `--target-sm` / `--row` | | |
-| Type 0.75 / 0.875 / 1.375 / 1.75 / 4 rem | `--t-xs` / `--t-sm` / `--t-lg` / `--t-title` / `--t-xl` | | |
-| Display face (Jost, bundled) | `--display` | | |
-| Body face (system UI) | `--font` | | |
-| Mono (barcodes, codes) | `--mono` | | |
+| Type 0.75 / 0.8125 / 1.25 / 1.5 / 2.375 rem | `--t-xs` / `--t-sm` / `--t-lg` / `--t-title` / `--t-xl` | | |
+| Text face (Arimo, bundled) | `--font`, `--display` | | |
+| Label face (Roboto Mono, bundled) | `--mono` | | |
 
-Jost is bundled as `static/fonts/jost.woff2` (Latin and Latin Extended,
-weights 400 to 700, about 23 KB) under the SIL Open Font License, which is
-next to it as `static/fonts/Jost-OFL.txt`. It is served from
-`/static/jost.woff2` and never loaded from the internet.
+Arimo (`static/fonts/arimo.woff2`, weights 400 to 700, about 20 KB) and
+Roboto Mono (`static/fonts/roboto-mono.woff2`, weight 400, about 13 KB) are
+bundled, Latin subset only, under the SIL Open Font License, which is next to
+each as `Arimo-OFL.txt` and `RobotoMono-OFL.txt`. They are served from
+`/static/` and never loaded from the internet. Letters outside Latin fall back
+to the system face.
 
 `cargo test --test ui` checks that the colours in the front matter of
 `DESIGN.md` equal the light tokens in `static/app.css`, and that every token
@@ -98,8 +105,8 @@ pull request, and `cargo test --test ui` checks that they agree.
 
 ### From the repository
 
-The Bauhaus design started here, as a study and a prototype, not in Open
-Design. For a change like that:
+The Bauhaus design and the instrument-panel design that replaced it both
+started here, not in Open Design. For a change like that:
 
 1. Change the tokens in `static/app.css`, light and dark, and the templates.
 2. Write the new values and rules into `DESIGN.md` (front matter, palette,

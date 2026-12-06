@@ -1,17 +1,18 @@
 <div class="ready">
-  {% if let Some(d) = ready_days %}
-  <div class="label">{{ "Your weakest essential lasts"|t }}</div>
-  <p class="big">{{ d }} <small>{{ ready_of }}</small></p>
-  {% else %}
-  <div class="label">{{ "Emergency readiness"|t }}</div>
-  <p class="big">{{ plan_pct }}% <small>{{ "covered"|t }}</small></p>
-  {% endif %}
-  {% if ready_cells.is_empty() %}<progress class="bar" max="100" value="{{ plan_pct }}" aria-hidden="true"></progress>
-  {% else %}<div class="days n{{ ready_cells.len() }}" aria-hidden="true">{% for f in ready_cells %}<i{% if *f %} class="f"{% endif %}></i>{% endfor %}</div>{% endif %}
-  <div class="meta">{% if tab == "plan" %}<span>{{ plan_pct }}% {{ "covered"|t }}</span>{% endif %}<span>{{ people }} {% if people == 1 %}{{ "person"|t }}{% else %}{{ "people"|t }}{% endif %}{% if pets > 0 %} · {{ pets }} {% if pets == 1 %}{{ "pet"|t }}{% else %}{{ "pets"|t }}{% endif %}{% endif %}</span></div>
+  <a class="panel-link" href="/plan"><p class="metric">
+    {% if let Some(d) = ready_days %}<span class="big{% if plan_bar == "crit" %} crit{% endif %}">{{ d }} {{ ready_of }}</span>
+    <span class="mono-meta">{{ "Weakest essential"|t }}</span>
+    {% else %}<span class="big{% if plan_bar == "crit" %} crit{% endif %}">{{ plan_pct }}% {{ "covered"|t }}</span>{% endif %}
+    {% if tab == "plan" && ready_days.is_some() %}<span class="mono-meta">· {{ plan_pct }}% {{ "covered"|t }}</span>{% endif %}
+  </p></a>
+  {% if tab == "plan" %}{% if ready_cells.is_empty() %}<progress class="bar" max="100" value="{{ plan_pct }}" aria-hidden="true"></progress>
+  {% else %}<div class="days n{{ ready_cells.len() }}" aria-hidden="true">{% for f in ready_cells %}<i{% if *f %} class="f"{% endif %}></i>{% endfor %}</div>{% endif %}{% endif %}
+  <div class="gaps">
   {% if gaps.is_empty() %}
-  <p class="gaps"><span class="status ok">{% let icon = "ok" %}{% include "_icon.html" %}{{ "Everything in the plan is covered."|t }}</span></p>
+    <p class="gaps-label ok"><span class="status ok">{% let icon = "ok" %}{% include "_icon.html" %}{{ "Everything in the plan is covered."|t }}</span></p>
   {% else %}
-  <p class="gaps"><span class="status {% if plan_bar == "crit" %}crit{% else %}warn{% endif %}">{% if plan_bar == "crit" %}{% let icon = "crit" %}{% include "_icon.html" %}{% else %}{% let icon = "warn" %}{% include "_icon.html" %}{% endif %}{{ "Not yet covered:"|t }}</span> {{ gaps.join("; ") }}.</p>
+    <p class="gaps-label">{{ "Not yet covered"|t }}</p>
+    <ul class="tags">{% for g in gaps %}<li{% if g.starts_with("+") %} class="more"{% endif %}>{{ g }}</li>{% endfor %}</ul>
   {% endif %}
+  </div>
 </div>

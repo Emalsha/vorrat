@@ -2,10 +2,17 @@
 {% block content %}
 <div class="cols">
   <div class="col">
-  <h2>{{ "Emergency readiness"|t }}</h2>
-  <a class="card" href="/plan">{% include "_ready.html" %}</a>
-
-  <div class="actions"><a class="btn primary big" href="/scan">{{ "Scan to add"|t }}</a><a class="btn big" href="/scan?mode=use">{{ "Scan to use up"|t }}</a></div>
+  <section class="panel" aria-labelledby="readiness-heading">
+    <div class="panel-top">
+      <h2 class="panel-title" id="readiness-heading">{{ "Emergency readiness"|t }}</h2>
+      <span class="mono-meta">{{ people }} {% if people == 1 %}{{ "person"|t }}{% else %}{{ "people"|t }}{% endif %}{% if pets > 0 %} · {{ pets }} {% if pets == 1 %}{{ "pet"|t }}{% else %}{{ "pets"|t }}{% endif %}{% endif %}</span>
+    </div>
+    {% include "_ready.html" %}
+    <div class="scan-actions">
+      <a class="btn primary" href="/scan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M12 8v8M8 12h8"/></svg>{{ "Scan to add"|t }}</a>
+      <a class="btn" href="/scan?mode=use"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 12h8"/></svg>{{ "Scan to use up"|t }}</a>
+    </div>
+  </section>
   </div>
   <div class="col" id="attention">
   {% if attention == 0 %}
@@ -13,23 +20,23 @@
   <div class="card"><p class="empty m0">{% if has_stock %}<span class="status ok">{% let icon = "ok" %}{% include "_icon.html" %}{{ "Nothing expires soon or runs low."|t }}</span>{% else %}{{ "Nothing in stock yet."|t }} <a href="/add">{{ "Add what you have"|t }}</a>.{% endif %}</p></div>
   {% endif %}
   {% if !expired.is_empty() %}
-  <h2>{% let icon = "crit" %}{% include "_icon.html" %} {{ "Expired"|t }} <span class="small">· {{ expired.len() }}</span></h2>
+  <h2>{{ "Expired"|t }} <span class="tally">{{ expired.len() }}</span></h2>
   <div class="card"><ul class="list">
     {% for b in expired %}
     <li class="task"><a class="row" href="/items/{{ b.item_id }}">{% let t = b %}{% include "_thumb.html" %}
-      <div class="grow"><div class="title">{{ b.name }}</div><div class="sub">{{ b.sub }}</div><div class="pill expired">{{ b.when }}</div></div></a>
+      <div class="grow"><div class="title">{{ b.name }}</div><div class="sub">{{ b.sub }} · <span class="when expired">{{ b.when }}</span></div></div></a>
       {% if b.can_use %}<form method="post" action="/items/{{ b.item_id }}/use">
         <input type="hidden" name="batch_id" value="{{ b.id }}"><input type="hidden" name="qty" value="{{ b.qty }}"><input type="hidden" name="back" value="/"><input type="hidden" name="waste" value="1">
-        <button class="btn small danger">{{ "Thrown away"|t }}</button></form>{% endif %}</li>
+        <button class="btn small dark">{{ "Thrown away"|t }}</button></form>{% endif %}</li>
     {% endfor %}
   </ul></div>
   {% endif %}
   {% if !use_first.is_empty() %}
-  <h2>{% let icon = "warn" %}{% include "_icon.html" %} {{ "Use first"|t }} <span class="small">· {{ use_first.len() }}</span></h2>
+  <h2>{{ "Use first"|t }} <span class="tally">{{ use_first.len() }}</span></h2>
   <div class="card"><ul class="list">
     {% for b in use_first %}
     <li class="task"><a class="row" href="/items/{{ b.item_id }}">{% let t = b %}{% include "_thumb.html" %}
-      <div class="grow"><div class="title">{{ b.name }}</div><div class="sub">{{ b.sub }}</div><div class="pill">{{ b.when }}</div></div></a>
+      <div class="grow"><div class="title">{{ b.name }}</div><div class="sub">{{ b.sub }} · <span class="when">{{ b.when }}</span></div></div></a>
       {% if b.can_use %}<form method="post" action="/items/{{ b.item_id }}/use">
         <input type="hidden" name="batch_id" value="{{ b.id }}"><input type="hidden" name="qty" value="{{ b.qty }}"><input type="hidden" name="back" value="/">
         <button class="btn small">{{ "Used up"|t }}</button></form>{% endif %}</li>
@@ -37,7 +44,7 @@
   </ul></div>
   {% endif %}
   {% if !low.is_empty() %}
-  <h2>{% let icon = "warn" %}{% include "_icon.html" %} {{ "Running low"|t }} <span class="small">· {{ low.len() }}</span></h2>
+  <h2>{{ "Running low"|t }} <span class="tally">{{ low.len() }}</span></h2>
   <div class="card"><ul class="list">
     {% for i in low %}
     <li><a class="row" href="/items/{{ i.id }}">{% let t = i %}{% include "_thumb.html" %}

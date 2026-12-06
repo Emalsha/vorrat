@@ -3,8 +3,8 @@
   "short_name": "Vorrat",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eeede9",
-  "theme_color": "#141414",
+  "background_color": "#f5f4f1",
+  "theme_color": "#f5f4f1",
   "icons": [
     {
       "src": "/static/icon-192.png",

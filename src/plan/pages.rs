@@ -99,20 +99,15 @@ pub(crate) fn ready_days(plan: &Plan) -> Option<String> {
         .map(|w| fmt_qty(w.clamp(0.0, plan.days as f64).floor()))
 }
 
-/// The first three targets not yet covered, then "+2 more". Labels contain
-/// commas, so the template joins them with "; ".
+/// The first three targets not yet covered, then "+2 more", one tag each.
 pub(crate) fn gap_labels(plan: &Plan) -> Vec<String> {
-    let g: Vec<String> = plan.gaps().map(|c| tr(&c.target.label)).collect();
+    let mut g: Vec<String> = plan.gaps().map(|c| tr(&c.target.label)).collect();
     if g.len() > 3 {
-        vec![format!(
-            "{}; +{} {}",
-            g[..3].join("; "),
-            g.len() - 3,
-            tr("more")
-        )]
-    } else {
-        g
+        let more = format!("+{} {}", g.len() - 3, tr("more"));
+        g.truncate(3);
+        g.push(more);
     }
+    g
 }
 
 /// The plan lines with day squares, the least covered first, so the line

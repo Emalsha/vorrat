@@ -15,9 +15,9 @@ const DESIGN_TOKENS: &[(&str, &str)] = &[
     ("ink", "ink"),
     ("ink-2", "ink-2"),
     ("line", "line"),
-    ("signal-blue", "ok"),
-    ("signal-yellow", "yellow"),
-    ("signal-red", "crit"),
+    ("covered", "ok"),
+    ("soon", "yellow"),
+    ("alert", "crit"),
 ];
 
 /// The `--name: #rrggbb` tokens of a theme: light from the first `:root`
@@ -161,8 +161,8 @@ fn design_system_colours_match_the_tokens() {
 }
 
 /// `brand.json` is the Open Design project file: its palette must say the
-/// same as `DESIGN.md`, and its seed must use the same ink, signal colours,
-/// square corners and control height, so the next export doesn't bring back
+/// same as `DESIGN.md`, and its seed must use the same ink, status colours,
+/// button radius and control height, so the next export doesn't bring back
 /// an older design.
 #[test]
 fn open_design_project_matches_design_md() {
@@ -196,9 +196,9 @@ fn open_design_project_matches_design_md() {
     for (key, name) in [
         ("colorPrimary", "ink"),
         ("colorTextBase", "ink"),
-        ("colorSuccess", "signal-blue"),
-        ("colorWarning", "signal-yellow"),
-        ("colorError", "signal-red"),
+        ("colorSuccess", "covered"),
+        ("colorWarning", "soon"),
+        ("colorError", "alert"),
     ] {
         let v = seed[key].as_str().map(hex);
         if v.as_ref() != design.get(name) {
@@ -207,8 +207,8 @@ fn open_design_project_matches_design_md() {
             ));
         }
     }
-    if seed["borderRadius"] != 0 {
-        fails.push("brand.json seed.borderRadius must be 0".into());
+    if seed["borderRadius"] != 4 {
+        fails.push("brand.json seed.borderRadius must be 4, the button radius".into());
     }
     if seed["controlHeight"] != 48 {
         fails.push("brand.json seed.controlHeight must be 48".into());

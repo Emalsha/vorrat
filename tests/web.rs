@@ -70,7 +70,7 @@ async fn every_page_renders() {
     let font = app
         .clone()
         .oneshot(
-            Request::get("/static/jost.woff2")
+            Request::get("/static/arimo.woff2")
                 .body(Body::empty())
                 .unwrap(),
         )

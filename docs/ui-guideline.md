@@ -13,13 +13,15 @@ read `DESIGN.md` for how it should look and sound, and this file for how it
 must behave. Where they differ, this file wins, and the difference should be
 fixed in `DESIGN.md` and `brand.json` so the two agree again.
 
-The look is Bauhaus: ink on paper, rules instead of boxes, square corners,
-and three signal colours that each mean one state, paired with a shape
-(blue circle = covered, yellow triangle = soon or low, red square = expired
-or missing). The "Principles" in `DESIGN.md` explain why; follow them for
-anything this file doesn't cover. A new component reuses the tokens, the
-2 px rule, the status shapes from `_icon.html` and the existing classes in
-section 7 before adding anything new.
+The look is an instrument panel on warm paper: one framed readiness panel,
+lists in soft rounded cards, Arimo for text and Roboto Mono for labels and
+controls, and colour only where something needs doing. Status is always said
+in words; red marks what is expired or not covered, and the small status
+shapes from `_icon.html` (circle = covered, triangle = soon or low, square =
+expired or missing) repeat it on Stock and Plan. The "Principles" in
+`DESIGN.md` explain why; follow them for anything this file doesn't cover. A
+new component reuses the tokens, the panel and card shapes, and the existing
+classes in section 7 before adding anything new.
 
 The guideline started from a first draft researched with another assistant
 (Grok). Every claim in that draft was checked against the sources listed at the
@@ -113,12 +115,11 @@ no internet at all.
 
 - **Server-rendered HTML first.** Every page is complete without JavaScript.
   JavaScript only adds what a form can't do (camera scanning, offline notice).
-- **No fonts from the internet, no icon fonts, no CDNs.** Body text uses the
-  system font stack, which is legible and costs nothing. Headings use one
-  bundled file, Jost (`static/fonts/jost.woff2`, about 23 KB, SIL Open Font
-  License), compiled into the binary and cached by the service worker; if it
-  fails, Futura or the system face takes over. Icons are small inline SVG in
-  the templates.
+- **No fonts from the internet, no icon fonts, no CDNs.** Two bundled files,
+  Arimo for text and Roboto Mono for labels (`static/fonts/`, Latin only,
+  about 33 KB together, SIL Open Font License), are compiled into the binary
+  and cached by the service worker; if they fail, the system faces take over.
+  Icons are small inline SVG in the templates.
 - **One stylesheet**, `static/app.css`, compiled into the binary and cached by
   the service worker. Keep it small: today about 20 KB uncompressed. No CSS framework, no
   build step, no preprocessor.
@@ -146,72 +147,78 @@ Use the tokens, never the derived `--brand-*` variables in
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#eeede9` | `#121212` | Page background |
-| `--surface` | `#ffffff` | `#1d1d1c` | Header, navigation, inputs, hovered rows |
-| `--ink` | `#141414` | `#f0efea` | Text, headings, rules, control edges |
-| `--ink-2` | `#4d4c48` | `#b3b1ab` | Secondary text (7.3:1 or better); hover of the solid button |
-| `--line` | `#d9d8d3` | `#343432` | Hairlines between rows only, never a control's edge |
-| `--field` | `#6b6a66` | `#8a8984` | Borders of inputs and tick boxes (4.8:1 or better) |
-| `--track` | `#d9d8d3` | `#3a3a38` | Empty part of a bar |
-| `--accent` | `#141414` | `#f0efea` | The solid button, the Add tab, filled day squares, bar fill |
-| `--accent-ink` | `#ffffff` | `#121212` | Text on `--accent` |
-| `--accent-soft` | `#e2e1dc` | `#2c2c2a` | Hover fill of secondary buttons and chips |
-| `--ok` | `#1f4fa0` | `#86a8ee` | Covered: the circle and its word |
-| `--yellow` | `#f2b705` | `#f2b705` | Soon and low: only the fill of the triangle, never text |
-| `--crit` | `#c0261d` | `#ff7b6e` | Expired, missing, destructive: the square, its word, danger buttons |
-| `--focus` | `#1f4fa0` | `#86a8ee` | The focus ring |
-| `--banner` / `--banner-ink` | `#141414` / `#ffffff` | `#f0efea` / `#121212` | Demo and offline notes |
+| `--bg` | `#f5f4f1` | `#141413` | Page background and header |
+| `--surface` | `#faf9f7` | `#1c1b19` | Panels, cards, navigation |
+| `--raised` | `#ffffff` | `#1c1b19` | Inputs and outline buttons |
+| `--ink` | `#171717` | `#f2f0ec` | Text, headings, the panel edge |
+| `--ink-2` | `#595956` | `#a8a6a0` | Secondary text (6.4:1 or better) |
+| `--line` | `#d9d7d4` | `#33312d` | 1 px hairlines: card edges, rows, header, navigation |
+| `--field` | `#6b6a66` | `#8a8984` | Borders of inputs and tick boxes (4.9:1 or better) |
+| `--track`, `--band` | `#e5e4e0` | `#2e2d29`, `#242320` | Empty part of a bar; count tags and the demo note |
+| `--accent` | `#111111` | `#ffffff` | The solid button, the current-place bar, filled day squares, bar fill |
+| `--accent-ink` | `#ffffff` | `#111111` | Text on `--accent` |
+| `--accent-soft`, `--accent-hover` | `#e5e4e0`, `#d8d6d0` | `#2e2d29`, `#3b3934` | Soft row buttons and chips, and their hover |
+| `--ok` | `#171717` | `#f2f0ec` | Covered: the circle and its word. Calm, so it stays ink |
+| `--yellow` | `#f3e3b4` | `#f3e3b4` | Soon and low: only the fill of the triangle, never text |
+| `--crit` | `#b83b30` | `#ee756a` | Expired, not covered, destructive: the big number when nothing is covered, "3d ago", the square, danger buttons |
+| `--warn-ink` | `#9e4236` | `#e5938a` | The "Not yet covered" label |
+| `--tint-a`, `--tint-b`, `--tint-c` | `#f3e3b4`, `#f2c5c0`, `#f0d6d0` | `#463c22`, `#4b2a27`, `#422b28` | Gap tags, ink text on them |
+| `--focus` | `#111111` | `#ffffff` | The focus outline |
+| `--banner` / `--banner-ink` | `#e5e4e0` / `#171717` | `#242320` / `#f2f0ec` | Demo and offline notes |
 
 Every text pair is at least 5:1, more than the 4.5:1 AA asks, so a dim screen
 or a cheap panel still reads. `tests/ui.rs` checks the pairs in both themes.
-Yellow is 1.8:1 on white, so it never carries text and the triangle always
-has an ink edge.
+The soon colour is too light to be text, so the triangle always has an ink
+edge.
 
-Ink is the action and blue is "covered". The earlier green meant both the
-primary button and the covered state; now the most common thing to press and
-the calmest state no longer share a colour.
+Ink is the action and the calm state; red is the one signal colour. The gap
+tints only group the gaps visually: the label above them says what they are.
 
 ### Size and space
 
 | Token | Value | Use |
 |---|---|---|
 | `--s1` … `--s6` | 4, 8, 12, 16, 24, 32 px | Gaps and padding. Nothing in between. |
-| `--rule` | 2 px | Section rules, the header and tab bar edges, buttons, chips, fields. Corners are always square. |
+| `--rule`, `--hair` | 2 px, 1 px | The readiness panel, notices and outline buttons; hairlines around cards, between rows, on fields. |
+| `--r-panel`, `--r-btn`, `--r-chip` | 10, 4, 2 px | Panels and cards; buttons, inputs and thumbnails; tags, chips and day squares. |
 | `--target` | 48 px | Minimum height of buttons and fields |
 | `--target-sm` | 40 px | Small buttons and chips |
 | `--row` | 56 px | Minimum height of a list row |
-| `--measure` | 720 px | Maximum content width on a phone or tablet, and of a lone form |
+| `--measure` | 820 px | Maximum content width on a phone or tablet, and of a lone form |
 | `--wide` | 1160 px | Maximum content width on a desktop |
 | `--sidebar` | 248 px | Width of the desktop sidebar |
-| `--t-xs`, `--t-sm`, `--t-lg`, `--t-title`, `--t-xl` | 0.75, 0.875, 1.375, 1.75, 4 rem | Tab labels and section headings; small text; titles; desktop titles; the big number. Body is 1 rem (16 px), line height 1.45. No text below 0.75 rem. |
-| `--display` | Jost, bundled | Page titles, section labels, the big number, counts. One 23 KB file served by Vorrat, never from the internet. |
-| `--font`, `--mono` | system UI, system monospace | Body text, labels, buttons; barcodes and codes. |
+| `--t-xs`, `--t-sm`, `--t-lg`, `--t-title`, `--t-xl` | 0.75, 0.8125, 1.25, 1.5, 2.375 rem | Row buttons and tags; small text and buttons; the panel title; desktop titles; the big number. Body is 1 rem (16 px), line height 1.45. No text below 0.75 rem except the phone tab labels beside their icons. |
+| `--font` (= `--display`) | Arimo, bundled | Text, names, numbers, titles. |
+| `--mono` | Roboto Mono, bundled | Section labels, buttons, chips, counts, meta lines, navigation, the demo note; barcodes and codes. |
 
 ### Surfaces and states
 
 From `DESIGN.md`:
 
-- Rules, not boxes: a `.card` is a 2 px ink rule above its rows, on `--bg`.
-  No shadows, gradients, elevation or rounded corners.
+- One framed object per screen: the `.panel` (2 px ink, 10 px radius) holds
+  the answer to "are we all right?". Lists sit in `.card`s (1 px line, 10 px
+  radius). No shadows, gradients or elevation.
 - Links are ink and always underlined; hover thickens the underline. Hover
-  fills secondary buttons with `--accent-soft`, rows with `--surface`, and
-  turns the solid button `--ink-2`. Never fade text to grey to show a state.
-- The current item has `aria-current` and a cue that isn't colour (a 4 px
-  bar and bold text).
-- Nothing moves on its own: no animation, fading or toasts.
+  darkens buttons and chips a shade and underlines row titles. Never fade
+  text to grey to show a state.
+- The current item has `aria-current` and a cue that isn't colour (a 2 px
+  bar).
+- Nothing moves on its own: no animation, fading or toasts. Buttons press
+  down 1 px.
 
 ### Icons and pictures
 
 - Icons are inline SVG in the templates: 24 × 24 viewBox, `stroke="currentColor"`,
-  stroke width 2, no fills. No emoji, icon fonts or icon CDNs.
-- Status is a filled shape from `_icon.html`: a circle in `--ok`, a triangle
-  in `--yellow` with an ink edge, a square in `--crit`. Always followed by a word.
+  stroke width 1.75, round caps, no fills. No emoji, icon fonts or icon CDNs.
+- Status shapes from `_icon.html`: a circle in `--ok`, a triangle in
+  `--yellow` with an ink edge, a square in `--crit`. Always beside a word.
 - Pictures are the household's own: product photos from a barcode lookup or
-  an upload, scanned documents. Thumbnails are 42 px squares (64 to 88 px on
-  forms and the item page), square, `object-fit: cover`. Without a photo
+  an upload, scanned documents. Thumbnails are 42 px (64 to 88 px on
+  forms and the item page), 4 px radius, `object-fit: cover`. Without a photo
   there is no thumbnail.
-- No stock photos, illustrations or alarm imagery. The logo is the circle,
-  triangle and square on paper above an ink band, in `static/icon-*.png`.
+- No stock photos, illustrations or alarm imagery. In the app the brand is
+  the word "Vorrat" in Arimo; the PWA icons in `static/icon-*.png` still show
+  the earlier Bauhaus shapes and are due to be redrawn.
 
 ## 6. Layout shell
 
@@ -275,17 +282,19 @@ Use these classes; add a new one only when none fits, and add it here.
 
 | Component | Markup | Notes |
 |---|---|---|
-| Card | `.card` (+ `.pad`) | A section: a 2 px ink rule above its content. No box, no shadow. |
-| Section heading | `<h2>` | Jost, small, uppercase, ink. One per group; may start with a status shape. |
+| Panel | `section.panel` with `.panel-top > .panel-title + .mono-meta` | The readiness panel on Home and Plan: 2 px ink, 10 px radius. One per screen. |
+| Card | `.card` (+ `.pad`) | A group of rows: card fill, 1 px line, 10 px radius, 16 px side padding. |
+| Section heading | `<h2>` with an optional `span.tally` | Roboto Mono, uppercase. One per group; the tally is the count tag at its end. |
+| Tags | `ul.tags > li` (`li.more` for "+N more") | The gaps on the readiness panel, in three soft tints. |
 | List | `.card > ul.list > li` | Full-width rows divided by `--line`. |
 | Row | `a.row` or `div.row` with `.grow > .title + .sub` and an end element | At least `--target` high. Whole row is the link. Long names wrap on the item page and truncate in lists. |
 | Status | `.status.ok`, `.status.warn`, `.status.crit` | Icon + words. Include `_icon.html` for the icon. Used inline in text. |
 | Pill | `.pill.expired`, `.pill.urgent`, `.pill.soon`, `.pill.low` | Short status: a shape and a word, no fill. |
-| Count | `.count` with a `<small>` unit | The quantity at the end of a stock row, in Jost with tabular figures. |
+| Count | `.count` with a `<small>` unit | The quantity at the end of a stock row, in Roboto Mono. |
 | Day squares | `.days.n14 > i.f` | One square per planned day (up to 31), filled for each whole day covered. `day_cells` in `web/view.rs` builds them. |
 | Progress | `<progress class="bar" max="100" value="…">` | Ink on track, square ends. For targets not counted in days, or plans over 31 days. The numbers are always written next to it. |
-| Readiness | `.ready` | The big "N of D days" with its day squares on Home and Plan. |
-| Button | `.btn`, `.btn.primary`, `.btn.danger`, `.btn.small`, `.btn.block`, `.btn.big` | One `.primary` per group. Labels are verbs ("Add stock", "Used up"). |
+| Readiness | `.ready` (inside `.panel`) | The big "N of D days" (red when nothing is covered) and the gap tags; day squares on Plan only. |
+| Button | `.btn`, `.btn.primary`, `.btn.danger`, `.btn.small`, `.btn.small.dark`, `.btn.block`, `.btn.big` | Roboto Mono, uppercase except `.small`. One `.primary` per group; `.small` is the 48 px soft row button, `.small.dark` its solid form (Thrown away). Labels are verbs. |
 | Chips | `nav.chips > a.chip` (`aria-current` on the chosen one) | Filters as links, so they work without JavaScript. |
 | Field | `<label>` wrapping text + `<input>` | Visible label. Placeholder only as an example ("e.g. 1.5"). |
 | Empty state | `li.empty` | Says what's true and what to do next. |
@@ -304,7 +313,7 @@ The same four words and icons everywhere:
 
 | State | Icon | Colour | Examples |
 |---|---|---|---|
-| Covered / fine | circle | `--ok` | "Covered", "Nothing needs attention." |
+| Covered / fine | circle | `--ok` (ink) | "Covered", "Nothing needs attention." |
 | Soon | triangle | `--yellow` shape, ink text | "In 5 days", "Low", "6 of 14 days" |
 | Expired / missing | square | `--crit` | "Expired 3 days ago", "Missing 12 L" |
 | No date | none | `--ink-2` | "no date" |
@@ -316,15 +325,18 @@ The same four words and icons everywhere:
 On a desktop, readiness and the scan buttons are the first column and
 "Needs attention" with recent activity the second.
 
-1. **Readiness**: "Ready for N of D days" in the biggest type on the page,
-   where N is how long the weakest essential lasts (capped at D), one square
-   per planned day, people in the household, and what isn't covered yet. The
-   whole card links to Plan. The percentage is on Plan only.
+1. **Readiness panel**: title and household on one line, "N of D days" in
+   the biggest type on the page (red when nothing is covered), where N is
+   how long the weakest essential lasts (capped at D), "Weakest essential"
+   beside it, and what isn't covered yet as tags. The number links to Plan.
+   The percentage and day squares are on Plan only. The scan buttons sit at
+   the bottom of the panel.
 2. **What needs doing**, grouped by what you do: **Expired** (one "Thrown
    away" button per row), **Use first** (expiring within 14 days, one "Used
    up" button per row), **Running low** (with the count). The other choice is
    on the item page. When nothing needs attention, say so with a circle.
-3. **Scan to add** and **Scan to use up**, the two everyday actions.
+3. **Scan to add** and **Scan to use up**, the two everyday actions, inside
+   the readiness panel.
 4. **Recent activity**, closed by default.
 
 ### Stock
@@ -410,8 +422,8 @@ Automatic, in `cargo test` (`tests/ui.rs`):
 By hand, for any change people see (say in the pull request what you did):
 
 - Look at the page at 360 px wide, in English and German, light and dark.
-- Status shows a shape and a word, never colour alone; yellow is never text.
-- Corners are square, sections use the 2 px rule, and there is at most one
+- Status is said in words, never colour alone; the soon colour is never text.
+- Only the readiness panel has the 2 px ink frame, and there is at most one
   solid ink button per group.
 - Tab through it with a keyboard: every control reachable, focus visible and
   not hidden under the header or navigation.
