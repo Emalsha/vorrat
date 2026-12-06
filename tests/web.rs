@@ -1823,3 +1823,23 @@ async fn shopping_list_has_no_duplicates() {
     let (_, body) = get(&app, "/shopping").await;
     assert!(body.contains("missing now"), "{body}");
 }
+
+/// The offline cache is named after a fingerprint of the fixed files, so a
+/// build with a new stylesheet replaces the copies browsers saved, and the
+/// files are fetched past the browser's own cache when they are saved.
+#[tokio::test]
+async fn service_worker_cache_follows_the_files() {
+    let (app, _) = app();
+    let (s, body) = get(&app, "/sw.js").await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(!body.contains("__VERSION__"));
+    let prefix = format!("const CACHE = \"vorrat-{}-", env!("CARGO_PKG_VERSION"));
+    let rest = body
+        .split(&prefix)
+        .nth(1)
+        .expect("cache name with a fingerprint");
+    let fingerprint: String = rest.chars().take_while(|c| *c != '"').collect();
+    assert_eq!(fingerprint.len(), 16);
+    assert!(fingerprint.chars().all(|c| c.is_ascii_hexdigit()));
+    assert!(body.contains("cache: \"reload\""));
+}
