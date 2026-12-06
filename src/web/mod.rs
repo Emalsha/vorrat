@@ -102,44 +102,71 @@ async fn unknown_address(uri: axum::http::Uri) -> Response {
     not_found()
 }
 
+/// The fixed files under `/static/`: name, contents and content type.
+const ASSETS: &[(&str, &[u8], &str)] = &[
+    (
+        "app.css",
+        include_bytes!("../../static/app.css"),
+        "text/css; charset=utf-8",
+    ),
+    (
+        "manifest.webmanifest",
+        include_bytes!("../../static/manifest.webmanifest"),
+        "application/manifest+json",
+    ),
+    (
+        "app.js",
+        include_bytes!("../../static/app.js"),
+        "text/javascript; charset=utf-8",
+    ),
+    (
+        "print.js",
+        include_bytes!("../../static/print.js"),
+        "text/javascript; charset=utf-8",
+    ),
+    (
+        "scan.js",
+        include_bytes!("../../static/scan.js"),
+        "text/javascript; charset=utf-8",
+    ),
+    (
+        "zxing-0.23.0.min.js",
+        include_bytes!("../../static/vendor/zxing-0.23.0.min.js"),
+        "text/javascript; charset=utf-8",
+    ),
+    (
+        "arimo.woff2",
+        include_bytes!("../../static/fonts/arimo.woff2"),
+        "font/woff2",
+    ),
+    (
+        "roboto-mono.woff2",
+        include_bytes!("../../static/fonts/roboto-mono.woff2"),
+        "font/woff2",
+    ),
+    (
+        "icon-180.png",
+        include_bytes!("../../static/icon-180.png"),
+        "image/png",
+    ),
+    (
+        "icon-192.png",
+        include_bytes!("../../static/icon-192.png"),
+        "image/png",
+    ),
+    (
+        "icon-512.png",
+        include_bytes!("../../static/icon-512.png"),
+        "image/png",
+    ),
+];
+
+/// The service worker's source, before its cache name is filled in.
+const SERVICE_WORKER: &str = include_str!("../../static/sw.js");
+
 async fn static_file(Path(name): Path<String>) -> Response {
-    let (body, ctype): (&'static [u8], &str) = match name.as_str() {
-        "app.css" => (
-            include_bytes!("../../static/app.css"),
-            "text/css; charset=utf-8",
-        ),
-        "manifest.webmanifest" => (
-            include_bytes!("../../static/manifest.webmanifest"),
-            "application/manifest+json",
-        ),
-        "app.js" => (
-            include_bytes!("../../static/app.js"),
-            "text/javascript; charset=utf-8",
-        ),
-        "print.js" => (
-            include_bytes!("../../static/print.js"),
-            "text/javascript; charset=utf-8",
-        ),
-        "scan.js" => (
-            include_bytes!("../../static/scan.js"),
-            "text/javascript; charset=utf-8",
-        ),
-        "zxing-0.23.0.min.js" => (
-            include_bytes!("../../static/vendor/zxing-0.23.0.min.js"),
-            "text/javascript; charset=utf-8",
-        ),
-        "arimo.woff2" => (
-            include_bytes!("../../static/fonts/arimo.woff2"),
-            "font/woff2",
-        ),
-        "roboto-mono.woff2" => (
-            include_bytes!("../../static/fonts/roboto-mono.woff2"),
-            "font/woff2",
-        ),
-        "icon-180.png" => (include_bytes!("../../static/icon-180.png"), "image/png"),
-        "icon-192.png" => (include_bytes!("../../static/icon-192.png"), "image/png"),
-        "icon-512.png" => (include_bytes!("../../static/icon-512.png"), "image/png"),
-        _ => return not_found(),
+    let Some(&(_, body, ctype)) = ASSETS.iter().find(|(n, _, _)| *n == name) else {
+        return not_found();
     };
     (
         [
@@ -151,13 +178,25 @@ async fn static_file(Path(name): Path<String>) -> Response {
         .into_response()
 }
 
+/// Names the offline cache after the version and a fingerprint of every fixed
+/// file and the service worker itself, so any build that changes one of them
+/// gets a new cache and the browser drops the old copies.
+fn cache_version() -> String {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::hash::DefaultHasher::new();
+    for (name, body, _) in ASSETS {
+        name.hash(&mut h);
+        body.hash(&mut h);
+    }
+    SERVICE_WORKER.hash(&mut h);
+    format!("{}-{:016x}", env!("CARGO_PKG_VERSION"), h.finish())
+}
+
 /// Served from the root so it may control every page. The version in the cache
 /// name makes an upgrade replace the saved copies.
 async fn service_worker() -> Response {
     static SW: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    let body = SW.get_or_init(|| {
-        include_str!("../../static/sw.js").replace("__VERSION__", env!("CARGO_PKG_VERSION"))
-    });
+    let body = SW.get_or_init(|| SERVICE_WORKER.replace("__VERSION__", &cache_version()));
     (
         [
             (header::CONTENT_TYPE, "text/javascript; charset=utf-8"),
