@@ -5,7 +5,7 @@ Everything below is *derived* — no token here was hand-authored.
 
 - **slug:** `vorrat`
 - **source:** designmd://product
-- **primary seed color:** `#141414`
+- **primary seed color:** `#171717`
 - **derived tokens per theme:** 218
 - **themes:** default · dark · compact (same seed, different algorithm)
 

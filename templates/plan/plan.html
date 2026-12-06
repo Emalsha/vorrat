@@ -4,7 +4,11 @@
 {% block content %}
 <div class="cols">
   <div class="col">
-  <div class="card mt">
+  <section class="panel">
+    <div class="panel-top">
+      <h2 class="panel-title">{{ "Emergency readiness"|t }}</h2>
+      <span class="mono-meta">{{ people }} {% if people == 1 %}{{ "person"|t }}{% else %}{{ "people"|t }}{% endif %}{% if pets > 0 %} · {{ pets }} {% if pets == 1 %}{{ "pet"|t }}{% else %}{{ "pets"|t }}{% endif %}{% endif %}</span>
+    </div>
     {% include "_ready.html" %}
     <div class="pad pt0 stack">
       <a href="/household" class="row-line between">
@@ -28,7 +32,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <h2>{{ "Coverage"|t }} <span class="small">· {{ "least covered first"|t }}</span></h2>
   <div class="card"><ul class="list">
