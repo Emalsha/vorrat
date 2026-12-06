@@ -114,6 +114,14 @@ Each of these has a reason; a change that breaks one needs Emalsha's decision fi
     function or rule it explains. If code needs a comment in its middle to be
     understood, rename or split it instead. `cargo test --test style` checks
     this.
+14. **Nothing sensitive leaves the device.** Push messages, the digest, logs,
+    error messages and anything else sent to a server Vorrat doesn't run on
+    never carry medicine names, doses, health needs, people's or pets' names,
+    document names, or secrets such as the ntfy topic. Count or describe
+    instead ("a medicine", "2 medicines running out") and let the person open
+    Vorrat for the details. The digest preview in the API follows the same
+    rule, because it is what the push sends. `cargo test --test jobs` checks
+    the push.
 
 ## Check your work
 
