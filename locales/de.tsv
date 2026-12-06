@@ -306,7 +306,6 @@ Nothing stored in a fridge.	Nichts im Kühlschrank gelagert.
 A full freezer keeps about 48 hours, a half-full one about 24, if the door stays shut.	Ein voller Gefrierschrank hält etwa 48 Stunden, ein halb voller etwa 24, wenn die Tür zu bleibt.
 Nothing stored in a freezer.	Nichts im Gefrierschrank gelagert.
 Then shelf-stable food you can eat without a stove, soonest first. Your emergency plan shows how long it lasts.	Danach haltbare Lebensmittel, die man ohne Herd essen kann, die zuerst ablaufenden zuerst. Wie lange sie reichen, zeigt dein Notfallplan.
-Times follow common food-safety guidance (USDA). When in doubt, throw it out.	Die Zeiten folgen gängigen Lebensmittel-Sicherheitsregeln (USDA). Im Zweifel wegwerfen.
 Locations count as fridge or freezer by their name.	Lagerorte zählen über ihren Namen als Kühl- oder Gefrierschrank.
 Demo: try anything. The data resets every night.	Demo: Probier alles aus. Die Daten werden jede Nacht zurückgesetzt.
 Not available in the demo	In der Demo nicht verfügbar
@@ -728,3 +727,6 @@ Moved {0} to {1}	{0} nach {1} gebracht
 choose a place	bitte einen Ort wählen
 you can move at most what the batch holds	du kannst höchstens so viel verschieben, wie die Charge enthält
 To pack something you already have, open it in the stock list and move it here.	Um etwas einzupacken, das du schon hast, öffne es im Bestand und bring es hierher.
+The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	Die Zeiten stammen von der britischen Food Standards Agency: bis zu 4 Stunden für den Kühlschrank, bis zu 48 Stunden für einen vollen und 24 für einen halb vollen Gefrierschrank, bei geschlossener Tür. Die Verbraucherzentrale nennt 4 bis 6 Stunden für den Kühlschrank und bis zu 48 Stunden für einen gut gefüllten Gefrierschrank. Es sind Schätzungen. Im Zweifel wegwerfen.
+Food Standards Agency	Food Standards Agency
+Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen

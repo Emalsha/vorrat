@@ -26,5 +26,5 @@
     {% for b in no_cook %}<li>{% include "_batch_row.html" %}</li>
     {% else %}<li class="empty">{{ "No food is marked as needing no cooking yet. Mark it on the item's edit page."|t }}</li>{% endfor %}
   </ul></div>
-  <p class="muted small">{{ "Times follow common food-safety guidance (USDA). When in doubt, throw it out."|t }} {{ "Locations count as fridge or freezer by their name."|t }}</p>
+  <p class="muted small">{{ "The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out."|t }} <a href="https://www.gov.uk/government/publications/food-safety-in-a-power-cut-advice-for-consumers/food-safety-in-a-power-cut-advice-for-consumers" rel="noopener noreferrer">{{ "Food Standards Agency"|t }}</a> · <a href="https://www.verbraucherzentrale-niedersachsen.de/wissen/lebensmittel/auswaehlen-zubereiten-aufbewahren/verpflegung-bei-stromausfall-vorraete-sichern-tiefkuehlkost-retten-und-ohne-strom-kochen-124714" rel="noopener noreferrer">{{ "Verbraucherzentrale Niedersachsen"|t }}</a>. {{ "Locations count as fridge or freezer by their name."|t }}</p>
 {% endblock %}

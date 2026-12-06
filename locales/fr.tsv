@@ -306,7 +306,6 @@ Nothing stored in a fridge.	Rien dans un réfrigérateur.
 A full freezer keeps about 48 hours, a half-full one about 24, if the door stays shut.	Un congélateur plein tient environ 48 heures, à moitié plein environ 24, si la porte reste fermée.
 Nothing stored in a freezer.	Rien dans un congélateur.
 Then shelf-stable food you can eat without a stove, soonest first. Your emergency plan shows how long it lasts.	Ensuite, les aliments de longue conservation qui se mangent sans cuisson, ceux qui périment en premier d'abord. Votre plan d'urgence indique combien de temps ils durent.
-Times follow common food-safety guidance (USDA). When in doubt, throw it out.	Les durées suivent les recommandations courantes de sécurité alimentaire (USDA). Dans le doute, jetez.
 Locations count as fridge or freezer by their name.	Les emplacements comptent comme réfrigérateur ou congélateur selon leur nom.
 Demo: try anything. The data resets every night.	Démo : essayez tout. Les données sont réinitialisées chaque nuit.
 Not available in the demo	Indisponible dans la démo
@@ -728,3 +727,6 @@ Moved {0} to {1}	{0} déplacé vers {1}
 choose a place	choisissez un emplacement
 you can move at most what the batch holds	vous pouvez déplacer au plus ce que contient le lot
 To pack something you already have, open it in the stock list and move it here.	Pour emballer quelque chose que vous avez déjà, ouvrez-le dans le stock et déplacez-le ici.
+The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	Les durées viennent de la Food Standards Agency britannique : jusqu'à 4 heures pour un réfrigérateur, jusqu'à 48 heures pour un congélateur plein et 24 pour un congélateur à moitié plein, portes fermées. Le centre allemand de conseil aux consommateurs indique 4 à 6 heures pour un réfrigérateur et jusqu'à 48 heures pour un congélateur bien rempli. Ce sont des estimations. En cas de doute, jetez.
+Food Standards Agency	Food Standards Agency
+Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen

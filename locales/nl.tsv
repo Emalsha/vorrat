@@ -306,7 +306,6 @@ Nothing stored in a fridge.	Niets in een koelkast.
 A full freezer keeps about 48 hours, a half-full one about 24, if the door stays shut.	Een volle vriezer houdt het ongeveer 48 uur, een halfvolle ongeveer 24, als de deur dicht blijft.
 Nothing stored in a freezer.	Niets in een vriezer.
 Then shelf-stable food you can eat without a stove, soonest first. Your emergency plan shows how long it lasts.	Daarna houdbaar voedsel dat je zonder fornuis kunt eten, wat het eerst verloopt eerst. Je noodplan laat zien hoelang het duurt.
-Times follow common food-safety guidance (USDA). When in doubt, throw it out.	De tijden volgen gangbare voedselveiligheidsadviezen (USDA). Bij twijfel: weggooien.
 Locations count as fridge or freezer by their name.	Plekken tellen als koelkast of vriezer op basis van hun naam.
 Demo: try anything. The data resets every night.	Demo: probeer alles uit. De gegevens worden elke nacht teruggezet.
 Not available in the demo	Niet beschikbaar in de demo
@@ -728,3 +727,6 @@ Moved {0} to {1}	{0} verplaatst naar {1}
 choose a place	kies een plek
 you can move at most what the batch holds	je kunt hoogstens verplaatsen wat de partij bevat
 To pack something you already have, open it in the stock list and move it here.	Om iets in te pakken dat je al hebt, open je het in de voorraad en verplaats je het hierheen.
+The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	De tijden komen van de Britse Food Standards Agency: tot 4 uur voor een koelkast, tot 48 uur voor een volle vriezer en 24 voor een halfvolle, met de deuren dicht. Het Duitse consumentenadviescentrum noemt 4 tot 6 uur voor een koelkast en tot 48 uur voor een goed gevulde vriezer. Het zijn schattingen. Bij twijfel weggooien.
+Food Standards Agency	Food Standards Agency
+Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen
