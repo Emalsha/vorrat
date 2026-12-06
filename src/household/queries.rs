@@ -155,9 +155,17 @@ impl Store {
         Ok(())
     }
 
+    /// Removes a person or pet. Their grab bag stops being theirs: the place
+    /// and what is in it stay, but a later person who gets the same id does
+    /// not inherit it.
     pub fn delete_member(&self, id: i64) -> Result<()> {
-        self.c()
-            .execute("DELETE FROM members WHERE id = ?1", [id])?;
+        let c = self.c();
+        c.execute("DELETE FROM members WHERE id = ?1", [id])?;
+        c.execute(
+            "DELETE FROM settings WHERE key = ?1",
+            [format!("grab_bag.{id}")],
+        )?;
+        drop(c);
         self.sync_people()
     }
 

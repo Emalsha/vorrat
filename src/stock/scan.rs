@@ -5,7 +5,7 @@ use axum::extract::{Form, Path, Query, State};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
-use crate::i18n::tr;
+use crate::i18n::{tr, trf};
 use crate::stock::rules::fmt_qty;
 use crate::web::respond::{back, done, render, url_encode, Res};
 use crate::web::view::filters;
@@ -80,6 +80,28 @@ pub(super) struct CodeQ {
     mode: Option<String>,
 }
 
+/// Uses up one of the item with this barcode. A POST, so only Vorrat's own
+/// scan page can take stock away, never a link on another site.
+pub(super) async fn scan_use(State(s): St, Form(f): Form<CodeForm>) -> Res<Response> {
+    let code = f.code.trim();
+    if code.is_empty() {
+        return Ok(Redirect::to("/scan?mode=use").into_response());
+    }
+    let Some(it) = s.store.item_by_barcode(code)? else {
+        return Ok(not_in_vorrat(code));
+    };
+    let to = format!("/items/{}", it.id);
+    if it.total <= 0.0 {
+        return Ok(back(&to, trf("{0}: none in stock", &[&it.name])));
+    }
+    s.store.consume(it.id, 1.0, None, false)?;
+    Ok(back(&to, format!("{} 1 × {}", tr("Used"), it.name)))
+}
+
+fn not_in_vorrat(code: &str) -> Response {
+    back("/scan?mode=use", trf("{0} is not in Vorrat yet", &[&code]))
+}
+
 /// After a scan (or typed code): known item → its page (or use one up);
 /// unknown → Open Food Facts → prefilled add form.
 pub(super) async fn scan_code(State(s): St, Query(q): Query<CodeQ>) -> Res<Response> {
@@ -89,21 +111,10 @@ pub(super) async fn scan_code(State(s): St, Query(q): Query<CodeQ>) -> Res<Respo
     }
     let use_up = q.mode.as_deref() == Some("use");
     if let Some(it) = s.store.item_by_barcode(code)? {
-        let to = format!("/items/{}", it.id);
-        if use_up {
-            if it.total <= 0.0 {
-                return Ok(back(&to, format!("{}: none in stock", it.name)));
-            }
-            s.store.consume(it.id, 1.0, None, false)?;
-            return Ok(back(&to, format!("{} 1 × {}", tr("Used"), it.name)));
-        }
-        return Ok(Redirect::to(&to).into_response());
+        return Ok(Redirect::to(&format!("/items/{}", it.id)).into_response());
     }
     if use_up {
-        return Ok(back(
-            "/scan?mode=use",
-            format!("{code} is not in Vorrat yet"),
-        ));
+        return Ok(not_in_vorrat(code));
     }
     let mut params: Vec<(&str, String)> = vec![("barcode", code.to_string())];
     let found = if s.cfg.lookup_enabled {
@@ -143,7 +154,13 @@ pub(super) async fn scan_code(State(s): St, Query(q): Query<CodeQ>) -> Res<Respo
                 ));
             }
         }
-        None => params.push(("msg", "Not found in Open Food Facts. Type the name.".into())),
+        None if s.cfg.lookup_enabled => {
+            params.push(("msg", "Not found in Open Food Facts. Type the name.".into()))
+        }
+        None => params.push((
+            "msg",
+            "This barcode is new to Vorrat. Type the name.".into(),
+        )),
     }
     let qs: Vec<String> = params
         .iter()

@@ -82,6 +82,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/sw.js", get(service_worker))
         .route("/healthz", get(|| async { "ok" }))
         .merge(api::routes())
+        .fallback(unknown_address)
         .layer(middleware::from_fn_with_state(state.clone(), api::api_auth))
         .merge(auth::routes())
         .layer(middleware::from_fn_with_state(
@@ -91,6 +92,14 @@ pub fn router(state: Arc<AppState>) -> Router {
         .layer(middleware::from_fn_with_state(state.clone(), language))
         .layer(middleware::from_fn(security))
         .with_state(state)
+}
+
+/// Any address no route knows: a JSON error for the API, a page for people.
+async fn unknown_address(uri: axum::http::Uri) -> Response {
+    if uri.path().starts_with("/api/") {
+        return crate::api::api_err(axum::http::StatusCode::NOT_FOUND, "unknown address");
+    }
+    not_found()
 }
 
 async fn static_file(Path(name): Path<String>) -> Response {

@@ -639,3 +639,29 @@ Needs no cooking	Zonder koken te eten
 No food is marked as needing no cooking yet. Mark it on the item's edit page.	Nog geen voedsel is gemarkeerd als zonder koken te eten. Markeer het op de bewerkpagina van het artikel.
 at least {0}	minstens {0}
 least covered first	minst gedekt eerst
+Something went wrong. Details are in the server log.	Er ging iets mis. De details staan in het serverlogboek.
+Not found	Niet gevonden
+This page does not exist. It may have been removed, or the address is wrong.	Deze pagina bestaat niet. Misschien is ze verwijderd, of het adres klopt niet.
+Back to the start page	Terug naar de startpagina
+Not saved: {0}	Niet opgeslagen: {0}
+{0} per {1}	{0} per {1}
+{0}: none in stock	{0}: niets in voorraad
+{0} is not in Vorrat yet	{0} staat nog niet in Vorrat
+This barcode is new to Vorrat. Type the name.	Deze barcode is nieuw in Vorrat. Typ de naam.
+quantity must be positive	de hoeveelheid moet groter dan 0 zijn
+name is required	de naam ontbreekt
+name is too long	de naam is te lang
+label is empty	de invoer is leeg
+label is required	de omschrijving ontbreekt
+location name is empty	de naam van de plek is leeg
+a location can't be inside itself	een plek kan niet in zichzelf liggen
+days must be 1 to 365	het aantal dagen moet tussen 1 en 365 liggen
+amount must be zero or more	de hoeveelheid moet 0 of meer zijn
+amount per adult is required	het bedrag per volwassene ontbreekt
+the daily dose must be more than 0	de dagelijkse dosis moet groter dan 0 zijn
+strength is too long	de sterkte is te lang
+pick an item	kies een artikel
+choose a country first	kies eerst een land
+the file is empty	het bestand is leeg
+barcode is empty or too long	de barcode is leeg of te lang
+a household can have at most 50 people and pets	een huishouden kan hoogstens 50 personen en dieren hebben

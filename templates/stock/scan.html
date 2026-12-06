@@ -22,7 +22,7 @@
   <div class="col">
 
   <h2>{{ "Or type the barcode"|t }}</h2>
-  <form class="card pad stack" action="/scan/code" method="get">
+  <form class="card pad stack" id="codeform" {% if mode == "use" %}action="/scan/use" method="post"{% else %}action="/scan/code" method="get"{% endif %}>
     <input type="hidden" name="mode" value="{{ mode }}">
     <input name="code" inputmode="numeric" autocomplete="off" placeholder="{{ "e.g. 4001724819806"|t }}" aria-label="{{ "Barcode"|t }}">
     <button class="btn block">{{ "Look up"|t }}</button>

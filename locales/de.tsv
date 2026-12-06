@@ -639,3 +639,29 @@ Needs no cooking	Ohne Kochen essbar
 No food is marked as needing no cooking yet. Mark it on the item's edit page.	Noch keine Lebensmittel sind als ohne Kochen essbar markiert. Markiere sie auf der Bearbeiten-Seite des Artikels.
 at least {0}	mindestens {0}
 least covered first	das Knappste zuerst
+Something went wrong. Details are in the server log.	Etwas ist schiefgegangen. Details stehen im Server-Log.
+Not found	Nicht gefunden
+This page does not exist. It may have been removed, or the address is wrong.	Diese Seite gibt es nicht. Vielleicht wurde sie entfernt, oder die Adresse ist falsch.
+Back to the start page	Zurück zur Startseite
+Not saved: {0}	Nicht gespeichert: {0}
+{0} per {1}	{0} pro {1}
+{0}: none in stock	{0}: nichts vorrätig
+{0} is not in Vorrat yet	{0} ist noch nicht in Vorrat
+This barcode is new to Vorrat. Type the name.	Dieser Barcode ist neu in Vorrat. Bitte den Namen eintippen.
+quantity must be positive	die Menge muss größer als 0 sein
+name is required	der Name fehlt
+name is too long	der Name ist zu lang
+label is empty	der Eintrag ist leer
+label is required	die Bezeichnung fehlt
+location name is empty	der Name des Orts ist leer
+a location can't be inside itself	ein Ort kann nicht in sich selbst liegen
+days must be 1 to 365	die Tage müssen zwischen 1 und 365 liegen
+amount must be zero or more	die Menge muss 0 oder mehr sein
+amount per adult is required	der Betrag pro erwachsener Person fehlt
+the daily dose must be more than 0	die Tagesdosis muss größer als 0 sein
+strength is too long	die Stärke ist zu lang
+pick an item	bitte einen Artikel wählen
+choose a country first	bitte zuerst ein Land wählen
+the file is empty	die Datei ist leer
+barcode is empty or too long	der Barcode ist leer oder zu lang
+a household can have at most 50 people and pets	ein Haushalt kann höchstens 50 Personen und Tiere haben

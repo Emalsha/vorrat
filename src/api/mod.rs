@@ -12,7 +12,7 @@ use axum::middleware::Next;
 use axum::response::Response;
 use axum::routing::{get, post};
 use axum::Router;
-use handlers::api_err;
+pub(crate) use handlers::api_err;
 
 use crate::web::{AppState, St};
 

@@ -14,7 +14,9 @@ use crate::locations::queries::Location;
 use crate::stock::queries::{Attachment, Item, ItemQuery, NewItem, Sort, CATEGORIES, KINDS, UNITS};
 use crate::stock::rules::{fmt_qty, Dated, Status};
 use crate::web::form::{opt_date, opt_f64, opt_i64};
-use crate::web::respond::{back, back_undo, done, not_found, render, safe_back, Flash, Res};
+use crate::web::respond::{
+    back, back_undo, done, not_found, not_saved, render, safe_back, Flash, Res,
+};
 use crate::web::view::{filters, hdate, money, when};
 use crate::web::St;
 use crate::{db, essentials};
@@ -323,7 +325,12 @@ pub(super) async fn item_page(
                 let per = p
                     .unit_price
                     .filter(|_| p.qty.is_some_and(|q| q != 1.0))
-                    .map(|u| format!(" ({} per {})", money(u, cur), item_unit(&item)))
+                    .map(|u| {
+                        format!(
+                            " ({})",
+                            trf("{0} per {1}", &[&money(u, cur), &tr(item_unit(&item))])
+                        )
+                    })
                     .unwrap_or_default();
                 format!(
                     "{} · {} × {}{per}",
@@ -426,6 +433,9 @@ pub(super) struct AddForm {
 pub(super) async fn add_submit(State(s): St, Form(f): Form<AddForm>) -> Response {
     let r = (|| -> anyhow::Result<(i64, String)> {
         let qty = opt_f64(&f.qty)?.unwrap_or(1.0);
+        if !(qty.is_finite() && qty > 0.0) {
+            anyhow::bail!("quantity must be positive");
+        }
         let expires = opt_date(&f.expires_on)?;
         let loc = opt_i64(&f.location_id);
         let price = opt_f64(&f.price)?;
@@ -464,7 +474,7 @@ pub(super) async fn add_submit(State(s): St, Form(f): Form<AddForm>) -> Response
     })();
     match r {
         Ok((id, m)) => back(&format!("/items/{id}"), m),
-        Err(e) => back("/add", format!("Not saved: {e}")),
+        Err(e) => back("/add", not_saved(&e)),
     }
 }
 
@@ -536,7 +546,7 @@ pub(super) async fn use_item(
     match r {
         Ok((m, Some(t))) => back_undo(&to, m, &t),
         Ok((m, None)) => back(&to, m),
-        Err(e) => back(&to, format!("Not saved: {e}")),
+        Err(e) => back(&to, not_saved(&e)),
     }
 }
 
@@ -561,7 +571,7 @@ pub(super) async fn open_batch(State(s): St, Path(id): Path<i64>) -> Response {
     })();
     match r {
         Ok((item, m)) => back(&format!("/items/{item}"), m),
-        Err(e) => back("/", format!("Not saved: {e}")),
+        Err(e) => back("/", not_saved(&e)),
     }
 }
 
@@ -688,7 +698,7 @@ pub(super) async fn edit_item(
     })();
     match r {
         Ok(()) => back(&format!("/items/{id}"), "Saved"),
-        Err(e) => back(&format!("/items/{id}/edit"), format!("Not saved: {e}")),
+        Err(e) => back(&format!("/items/{id}/edit"), not_saved(&e)),
     }
 }
 
@@ -714,7 +724,7 @@ pub(super) async fn delete_batch(
     match r {
         Ok(Some(t)) => back_undo(&to, "Batch removed", &t),
         Ok(None) => back(&to, "Already gone"),
-        Err(e) => back(&to, format!("Not saved: {e}")),
+        Err(e) => back(&to, not_saved(&e)),
     }
 }
 

@@ -334,7 +334,7 @@ const PRINT_EXTRAS: &[&str] = &[
 pub(super) async fn plan_print(State(s): St) -> Res<Html<String>> {
     let today = db::today();
     let plan = s.store.plan(today)?;
-    let unit = |v: f64, u: &str| format!("{} {u}", fmt_qty(v));
+    let unit = |v: f64, u: &str| format!("{} {}", fmt_qty(v), tr(u));
     let soon = stock::rules::expiring(s.store.batches(None)?, today, plan.days)
         .into_iter()
         .filter(|b| b.days_left.is_some_and(|d| d >= 0))

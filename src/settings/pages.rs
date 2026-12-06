@@ -5,7 +5,7 @@ use axum::extract::{Form, Query, State};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
-use crate::web::respond::{back, download, render, Flash, Res};
+use crate::web::respond::{back, download, not_saved, render, Flash, Res};
 use crate::web::view::filters;
 use crate::web::St;
 use crate::{db, jobs};
@@ -60,7 +60,7 @@ pub(super) async fn set_lang(State(s): St, Form(f): Form<LangForm>) -> Response 
         return back("/settings", "Unknown language");
     }
     if let Err(e) = s.store.set_setting("lang", &f.lang) {
-        return back("/settings", format!("Not saved: {e}"));
+        return back("/settings", not_saved(&e));
     }
     if let Ok(mut l) = s.lang.write() {
         *l = f.lang;

@@ -261,6 +261,7 @@ input.qty-wide { max-width: 8em; }
 .between { justify-content: space-between; }
 .end { align-items: end; }
 .grow { flex: 1 1 10em; min-width: 0; }
+.title, .tick .label, .notice span, h1 { overflow-wrap: anywhere; min-width: 0; }
 .muted { color: var(--ink-2); }
 .small { font-size: var(--t-sm); }
 .right { text-align: right; }
@@ -284,7 +285,7 @@ fieldset.needs { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wra
 fieldset.needs label.need { display: flex; gap: 6px; align-items: center; font-weight: normal; }
 
 table.check { width: 100%; border-collapse: collapse; }
-table.check th, table.check td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+table.check th, table.check td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); hyphens: auto; }
 table.check .num { text-align: right; white-space: nowrap; }
 table.check .box { width: 1.5em; font-size: 1.2em; }
 ul.checks { list-style: none; padding: 0; columns: 2; }
