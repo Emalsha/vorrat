@@ -5,6 +5,7 @@ use axum::extract::{Form, Path, Query, State};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
+use crate::i18n::{tr, trf};
 use crate::shopping::queries::ShoppingEntry;
 use crate::stock::rules::fmt_qty;
 use crate::web::respond::{back, done, not_saved, render, url_encode, Flash, Res};
@@ -18,7 +19,7 @@ struct ShoppingT {
     msg: Option<String>,
     tab: &'static str,
     undo: Option<String>,
-    entries: Vec<ShoppingEntry>,
+    entries: Vec<(ShoppingEntry, String)>,
     any_done: bool,
     suggestions: Vec<(i64, String, String)>,
     low_missing: usize,
@@ -39,11 +40,39 @@ pub(super) async fn shopping_page(State(s): St, Query(f): Query<Flash>) -> Res<H
         .into_iter()
         .map(|g| (g.item.id, g.item.name, g.reason))
         .collect();
+    let gaps: Vec<(String, String)> = s
+        .store
+        .plan(db::today())?
+        .gaps()
+        .map(|c| {
+            (
+                c.target.label.clone(),
+                trf(
+                    "{0} {1} missing now",
+                    &[&fmt_qty(c.missing), &tr(&c.target.unit)],
+                ),
+            )
+        })
+        .collect();
+    let entries = entries
+        .into_iter()
+        .map(|e| {
+            let need = match e.item_id {
+                None if !e.done => gaps
+                    .iter()
+                    .find(|(l, _)| *l == e.label)
+                    .map(|(_, n)| n.clone())
+                    .unwrap_or_default(),
+                _ => String::new(),
+            };
+            (e, need)
+        })
+        .collect::<Vec<_>>();
     render(ShoppingT {
         msg: f.msg,
         tab: "shopping",
         undo: None,
-        any_done: entries.iter().any(|e| e.done),
+        any_done: entries.iter().any(|(e, _)| e.done),
         entries,
         suggestions,
         low_missing,
@@ -61,7 +90,13 @@ pub(super) async fn add_shopping(State(s): St, Form(f): Form<ShoppingForm>) -> R
         "/shopping",
         s.store
             .add_shopping(&f.label, f.item_id, None)
-            .map(|_| "Added".into()),
+            .map(|(_, new)| {
+                if new {
+                    "Added".into()
+                } else {
+                    "Already on the list".into()
+                }
+            }),
     )
 }
 

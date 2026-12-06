@@ -9,9 +9,9 @@
     <button class="btn">{{ "Add"|t }}</button>
   </form>
   <div class="card mt"><ul class="list">
-    {% for e in entries %}
+    {% for (e, need) in entries %}
     <li class="row-line{% if e.done %} done{% endif %}"><form method="post" action="/shopping/{{ e.id }}/toggle" class="pad grow">
-      <button class="tick" aria-pressed="{{ e.done }}"><span class="box" aria-hidden="true">{% if e.done %}{% let icon = "ok" %}{% include "_icon.html" %}{% endif %}</span><span class="label">{{ e.label }}</span></button>
+      <button class="tick" aria-pressed="{{ e.done }}"><span class="box" aria-hidden="true">{% if e.done %}{% let icon = "ok" %}{% include "_icon.html" %}{% endif %}</span><span class="label">{{ e.label|t }}{% if !need.is_empty() %} <span class="muted small">· {{ need }}</span>{% endif %}</span></button>
     </form>
     {% if e.done && e.item_id.is_some() %}<form method="post" action="/shopping/{{ e.id }}/stock" class="inline pad"><button class="btn small primary">{{ "Into stock"|t }}</button></form>{% endif %}</li>
     {% else %}<li class="empty">{{ "The list is empty."|t }}</li>{% endfor %}

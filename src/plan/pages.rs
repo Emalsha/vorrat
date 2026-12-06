@@ -495,23 +495,12 @@ pub(super) async fn plan_to_shopping(State(s): St) -> Response {
         "/shopping",
         (|| {
             let plan = s.store.plan(db::today())?;
-            let open: Vec<String> = s
-                .store
-                .shopping()?
-                .into_iter()
-                .filter(|e| !e.done)
-                .map(|e| e.label)
-                .collect();
             let mut n = 0;
             for c in plan.gaps() {
-                let label = format!(
-                    "{} ({} {} missing)",
-                    c.target.label,
-                    fmt_qty(c.missing),
-                    c.target.unit
-                );
-                if !open.iter().any(|l| l.starts_with(&c.target.label)) {
-                    s.store.add_shopping(&label, None, Some(c.missing))?;
+                if s.store
+                    .add_shopping(&c.target.label, None, Some(c.missing))?
+                    .1
+                {
                     n += 1;
                 }
             }

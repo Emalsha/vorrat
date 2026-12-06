@@ -88,7 +88,7 @@ fn places_people_targets_and_entries_are_only_marked() {
     assert_eq!(s.targets().unwrap().len(), targets.len() - 1);
     assert_eq!(count(&s, "targets"), targets.len() as i64);
 
-    let e = s.add_shopping("Candles", None, None).unwrap();
+    let (e, _) = s.add_shopping("Candles", None, None).unwrap();
     s.toggle_shopping(e).unwrap();
     s.clear_shopping_done().unwrap();
     assert!(s.shopping().unwrap().is_empty());

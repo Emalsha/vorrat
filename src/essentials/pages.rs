@@ -316,9 +316,13 @@ pub(super) async fn check_action(
         }
         "shop" => done(
             page,
-            s.store
-                .add_shopping(&label, None, None)
-                .map(|_| "Added to the shopping list".into()),
+            s.store.add_shopping(c.label, None, None).map(|(_, new)| {
+                if new {
+                    "Added to the shopping list".into()
+                } else {
+                    "Already on the list".into()
+                }
+            }),
         ),
         "link" => done(
             page,

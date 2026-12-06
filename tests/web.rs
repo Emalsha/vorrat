@@ -590,7 +590,7 @@ async fn shopping_add_low_and_into_stock() {
     assert_eq!(s, StatusCode::OK);
     assert!(body.contains("value=\"2\""), "qty prefilled");
 
-    let e = st.store.add_shopping("Candles", None, None).unwrap();
+    let (e, _) = st.store.add_shopping("Candles", None, None).unwrap();
     let r = post(&app, &format!("/shopping/{e}/stock"), "", "same-origin").await;
     assert!(loc(&r).starts_with("/shopping"));
 }
@@ -1795,4 +1795,31 @@ async fn calendar_feed_with_a_password() {
         "{body}"
     );
     assert!(body.contains(&format!("/items/{med}")), "{body}");
+}
+
+/// The same thing goes on the list once, and a gap from the plan shows how
+/// much is missing now instead of the amount when it was added.
+#[tokio::test]
+async fn shopping_list_has_no_duplicates() {
+    let (app, st) = app();
+    st.store.set_setting("welcome", "done").unwrap();
+    post(&app, "/shopping", "label=Candles", "same-origin").await;
+    let r = post(&app, "/shopping", "label=candles+", "same-origin").await;
+    assert!(loc(&r).contains("Already"), "{}", loc(&r));
+    post(&app, "/plan/to-shopping", "", "same-origin").await;
+    post(&app, "/plan/to-shopping", "", "same-origin").await;
+    let list = st.store.shopping().unwrap();
+    let water = list
+        .iter()
+        .filter(|e| e.label == "Drinking water & drinks")
+        .count();
+    assert_eq!(water, 1);
+    assert_eq!(
+        list.iter()
+            .filter(|e| e.label.to_lowercase().starts_with("candles"))
+            .count(),
+        1
+    );
+    let (_, body) = get(&app, "/shopping").await;
+    assert!(body.contains("missing now"), "{body}");
 }
