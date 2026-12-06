@@ -17,7 +17,8 @@ anything expires, so your emergency stock is never quietly out of date.
 - **Scan to add.** The phone camera reads the barcode (bundled ZXing, no CDN);
   unknown products are filled in from Open Food Facts (only the barcode is sent).
 - **Reminds you.** One daily push via [ntfy](https://ntfy.sh) when something is
-  about to expire or runs low; calendar feed for expiry and renewal dates.
+  about to expire or runs low. It never names a medicine, a document or a
+  person. Calendar feed for expiry and renewal dates.
 - **Documents too.** Passport, insurance, warranties: renewal dates and scans.
 - **Small and offline.** Written in Rust so it fits any small local machine,
   such as a Raspberry Pi: one ~7 MB binary, about 13 MB of memory, starts in

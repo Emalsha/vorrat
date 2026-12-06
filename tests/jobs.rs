@@ -171,3 +171,40 @@ fn the_kit_check_is_reminded_twice_a_year() {
             .review
     );
 }
+
+/// The push never names a medicine, a document or a person: it goes through
+/// an ntfy server Vorrat doesn't control.
+#[tokio::test]
+async fn the_push_names_nothing_private() {
+    let s = store();
+    let who = s.add_member("person", "adult", "Ana", &[]).unwrap();
+    let med = s
+        .add_medicine("Ramipril", "pcs", Some(who), "tablet", "5 mg", 2.0, d(5))
+        .unwrap();
+    s.add_batch(med, 4.0, d(3), None, None).unwrap();
+    let passport = item_with(
+        &s,
+        vorrat::stock::queries::NewItem {
+            name: "Passport Ana".into(),
+            kind: Some("document".into()),
+            ..Default::default()
+        },
+    );
+    s.add_batch(passport, 1.0, d(20), None, None).unwrap();
+    let milk = item(&s, "Milk");
+    s.add_batch(milk, 1.0, d(3), None, None).unwrap();
+    let (n, sent) = fake(true);
+    send_digest(&s, &RemindDays::default(), Some(&n), today(), false)
+        .await
+        .unwrap();
+    let (title, body) = sent.lock().unwrap()[0].clone();
+    let text = format!("{title}\n{body}");
+    for private in ["Ramipril", "Passport", "Ana", "Adult"] {
+        assert!(!text.contains(private), "{private} in:\n{text}");
+    }
+    assert!(text.contains("Milk"), "{text}");
+    assert!(
+        text.contains("a medicine") && text.contains("a document"),
+        "{text}"
+    );
+}

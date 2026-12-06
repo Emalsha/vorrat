@@ -64,14 +64,14 @@ pub struct Digest {
     dose_marks: Vec<(i64, &'static str)>,
 }
 
-/// A medicine reminder: which one, for whom, and how many days are left.
+/// A medicine reminder: which item and how many days are left. It carries no
+/// medicine or person name, so nothing private reaches the push or the API
+/// digest; a client that needs the name looks the item up.
 ///
 /// - `days`: days of stock left, or days to the renewal date.
 #[derive(Debug, Clone, Serialize)]
 pub struct MedAlert {
     pub item_id: i64,
-    pub name: String,
-    pub who: Option<String>,
     pub days: f64,
 }
 
@@ -115,7 +115,11 @@ impl Digest {
             };
             format!(
                 "{} ({} {}, {when})",
-                b.batch.item_name,
+                shown_name(
+                    &b.batch.item_name,
+                    &b.batch.kind,
+                    b.batch.category.as_deref()
+                ),
                 fmt_qty(b.batch.qty),
                 crate::i18n::tr(&b.batch.unit)
             )
@@ -141,7 +145,7 @@ impl Digest {
                 .map(|i| {
                     format!(
                         "{} ({}/{} {})",
-                        i.name,
+                        shown_name(&i.name, &i.kind, i.category.as_deref()),
                         fmt_qty(i.total),
                         fmt_qty(i.min_qty),
                         crate::i18n::tr(&i.unit)
@@ -164,14 +168,10 @@ impl Digest {
             let txt: Vec<String> = rows
                 .iter()
                 .map(|m| {
-                    let days = if m.days < 0.0 {
+                    if m.days < 0.0 {
                         crate::i18n::tr("overdue")
                     } else {
                         crate::i18n::trf(fmt, &[&fmt_qty(m.days)])
-                    };
-                    match &m.who {
-                        Some(w) => format!("{} ({w}, {days})", m.name),
-                        None => format!("{} ({days})", m.name),
                     }
                 })
                 .collect();
@@ -183,6 +183,19 @@ impl Digest {
             ));
         }
         lines.join("\n")
+    }
+}
+
+/// The name a reminder may show. The push goes through an ntfy server, often
+/// a public one, so medicines and documents are never named: they appear as
+/// "a medicine" or "a document", and people's names never appear at all.
+fn shown_name<'a>(name: &'a str, kind: &str, category: Option<&str>) -> std::borrow::Cow<'a, str> {
+    if kind == "document" {
+        crate::i18n::tr("a document").into()
+    } else if category == Some("medicine") {
+        crate::i18n::tr("a medicine").into()
+    } else {
+        name.into()
     }
 }
 
@@ -242,13 +255,10 @@ pub fn build_digest(store: &Store, today: NaiveDate, remind: &RemindDays) -> Res
     let snap = store.snapshot(today)?;
     let meds = essentials::rules::medicines(store.doses()?, &snap);
     let sent = store.dose_marks()?;
-    let who = essentials::rules::member_labels(&store.members()?);
     let remind = MED_REMIND_DAYS;
     for m in meds {
         let alert = |days: f64| MedAlert {
             item_id: m.item.id,
-            name: m.item.name.clone(),
-            who: m.dose.member_id.and_then(|id| who.get(&id).cloned()),
             days,
         };
         let low_sent = sent.contains(&(m.item.id, "low".to_string()));
