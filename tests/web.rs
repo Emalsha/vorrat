@@ -472,8 +472,15 @@ async fn attachments_only_accept_real_pdfs_and_images() {
         .starts_with("sandbox"));
     post(&app, &format!("/items/{id}/delete"), "", "same-origin").await;
     assert_eq!(
+        get_resp(&app, &format!("/attachments/{}", a.id))
+            .await
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
         std::fs::read_dir(dir.path().join("files")).unwrap().count(),
-        0
+        1,
+        "kept, so Undo brings the item back whole"
     );
 }
 
@@ -583,7 +590,7 @@ async fn shopping_add_low_and_into_stock() {
     assert_eq!(s, StatusCode::OK);
     assert!(body.contains("value=\"2\""), "qty prefilled");
 
-    let e = st.store.add_shopping("Candles", None, None).unwrap();
+    let (e, _) = st.store.add_shopping("Candles", None, None).unwrap();
     let r = post(&app, &format!("/shopping/{e}/stock"), "", "same-origin").await;
     assert!(loc(&r).starts_with("/shopping"));
 }
@@ -863,6 +870,7 @@ async fn get_lang(app: &axum::Router, uri: &str, lang: &str) -> String {
 #[tokio::test]
 async fn german_from_the_browser_or_the_setting() {
     let (app, st) = app();
+    st.store.set_setting("welcome", "done").unwrap();
     let body = get_lang(&app, "/", "de-DE,de;q=0.9").await;
     assert!(body.contains("<html lang=\"de\">"));
     assert!(body.contains("Bestand") && body.contains("Notfallvorsorge"));
@@ -1665,4 +1673,153 @@ async fn the_kit_check_is_recorded_on_the_plan_page() {
         Some(common::today().to_string())
     );
     assert!(get(&app, "/plan").await.1.contains("Last checked"));
+}
+
+/// A first run shows the setup on the home page. It sets the household, the
+/// country and the plan length, then the home page is back.
+#[tokio::test]
+async fn first_run_setup() {
+    let (app, st) = app();
+    let (_, body) = get(&app, "/").await;
+    assert!(body.contains("Step 1 of 2"), "{body}");
+    let r = post(
+        &app,
+        "/welcome",
+        "adults=1&children=2&dogs=1&cats=0&pets=0&country=DE",
+        "same-origin",
+    )
+    .await;
+    assert_eq!(loc(&r), "/welcome/length");
+    assert_eq!(st.store.household_counts().unwrap(), (3, 1));
+    let (_, body) = get(&app, "/welcome/length").await;
+    assert!(body.contains("recommends 10 days"), "{body}");
+    let r = post(&app, "/welcome/length", "days=other&other=0", "same-origin").await;
+    assert!(loc(&r).starts_with("/welcome/length?msg="));
+    let r = post(&app, "/welcome/length", "days=10&numbers=1", "same-origin").await;
+    assert_eq!(loc(&r), "/welcome/done");
+    assert_eq!(st.store.setting_int("days", 0), 10);
+    let (_, body) = get(&app, "/welcome/done").await;
+    assert!(body.contains("3 people and 1 pet, 10 days"), "{body}");
+    let (_, body) = get(&app, "/").await;
+    assert!(body.contains("Nothing in stock yet."), "{body}");
+}
+
+/// Nobody can be left without a person, and skipping keeps the household.
+#[tokio::test]
+async fn first_run_can_be_skipped() {
+    let (app, st) = app();
+    let r = post(&app, "/welcome", "adults=0&children=0", "same-origin").await;
+    assert!(loc(&r).starts_with("/welcome?msg="));
+    assert_eq!(st.store.household_counts().unwrap().0, 2);
+    post(&app, "/welcome/skip", "", "same-origin").await;
+    let (_, body) = get(&app, "/").await;
+    assert!(body.contains("Emergency readiness"), "{body}");
+}
+
+/// Changing kg to g converts the stock and the minimum; pieces to kg keeps
+/// the numbers and says so.
+#[tokio::test]
+async fn changing_the_unit_converts_amounts() {
+    let (app, st) = app();
+    post(
+        &app,
+        "/add",
+        "name=Rice&qty=2.5&unit=kg&min_qty=1",
+        "same-origin",
+    )
+    .await;
+    let id = st.store.all_items().unwrap()[0].id;
+    post(
+        &app,
+        &format!("/items/{id}/edit"),
+        "name=Rice&kind=food&unit=g&min_qty=1",
+        "same-origin",
+    )
+    .await;
+    let it = st.store.item(id).unwrap().unwrap();
+    assert_eq!((it.unit.as_str(), it.total), ("g", 2500.0));
+    let r = post(
+        &app,
+        &format!("/items/{id}/edit"),
+        "name=Rice&kind=food&unit=pcs&min_qty=1",
+        "same-origin",
+    )
+    .await;
+    assert!(loc(&r).contains("can"), "{}", loc(&r));
+    assert_eq!(st.store.item(id).unwrap().unwrap().total, 2500.0);
+}
+
+/// With a password the calendar opens only with its key, names no medicine
+/// or document, and lists prescription renewals.
+#[tokio::test]
+async fn calendar_feed_with_a_password() {
+    let cfg =
+        vorrat::config::Config::from_lookup(|k| (k == "VORRAT_PASSWORD").then(|| "pw".to_string()))
+            .unwrap();
+    let st = Arc::new(AppState::new(common::store(), cfg));
+    let app = router(st.clone());
+    let who = st.store.add_member("person", "adult", "Ana", &[]).unwrap();
+    let med = st
+        .store
+        .add_medicine(
+            "Ramipril",
+            "pcs",
+            Some(who),
+            "tablet",
+            "5 mg",
+            1.0,
+            common::d(20),
+        )
+        .unwrap();
+    st.store
+        .add_batch(med, 10.0, common::d(60), None, None)
+        .unwrap();
+    let key = st.store.calendar_key().unwrap();
+    assert_eq!(
+        get_resp(&app, "/calendar.ics").await.status(),
+        StatusCode::SEE_OTHER
+    );
+    assert_eq!(
+        get_resp(&app, "/calendar.ics?key=wrong").await.status(),
+        StatusCode::SEE_OTHER
+    );
+    let (s, body) = get(&app, &format!("/calendar.ics?key={key}")).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(
+        body.contains("SUMMARY:A medicine expires (10 pcs)"),
+        "{body}"
+    );
+    assert!(body.contains("SUMMARY:Renew a prescription"), "{body}");
+    assert!(
+        !body.contains("Ramipril") && !body.contains("Ana"),
+        "{body}"
+    );
+    assert!(body.contains(&format!("/items/{med}")), "{body}");
+}
+
+/// The same thing goes on the list once, and a gap from the plan shows how
+/// much is missing now instead of the amount when it was added.
+#[tokio::test]
+async fn shopping_list_has_no_duplicates() {
+    let (app, st) = app();
+    st.store.set_setting("welcome", "done").unwrap();
+    post(&app, "/shopping", "label=Candles", "same-origin").await;
+    let r = post(&app, "/shopping", "label=candles+", "same-origin").await;
+    assert!(loc(&r).contains("Already"), "{}", loc(&r));
+    post(&app, "/plan/to-shopping", "", "same-origin").await;
+    post(&app, "/plan/to-shopping", "", "same-origin").await;
+    let list = st.store.shopping().unwrap();
+    let water = list
+        .iter()
+        .filter(|e| e.label == "Drinking water & drinks")
+        .count();
+    assert_eq!(water, 1);
+    assert_eq!(
+        list.iter()
+            .filter(|e| e.label.to_lowercase().starts_with("candles"))
+            .count(),
+        1
+    );
+    let (_, body) = get(&app, "/shopping").await;
+    assert!(body.contains("missing now"), "{body}");
 }

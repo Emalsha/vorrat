@@ -5,7 +5,7 @@ use axum::extract::{Form, Path, Query, State};
 use axum::response::{Html, Response};
 use serde::Deserialize;
 
-use crate::i18n::{tr, trf};
+use crate::i18n::{tr, trf, trn};
 use crate::plan::rules;
 use crate::plan::rules::{Coverage, Plan};
 use crate::stock::pages::BatchRow;
@@ -13,7 +13,7 @@ use crate::stock::queries::{CATEGORIES, CURRENCIES, UNITS};
 use crate::stock::rules::fmt_qty;
 use crate::web::form::{opt_f64, opt_i64};
 use crate::web::respond::{done, render, Flash, Res};
-use crate::web::view::{bar_class, day_cells, filters, pct};
+use crate::web::view::{bar_class, day_cells, filters, hdate, pct};
 use crate::web::St;
 use crate::{db, stock};
 
@@ -41,7 +41,7 @@ impl From<&Coverage> for PlanLine {
             "{} / {} {}",
             fmt_qty(c.have),
             fmt_qty(c.need),
-            tr(&c.target.unit)
+            crate::i18n::tr_unit(c.need, &c.target.unit)
         );
         if let Some(d) = c.days {
             progress += &format!(" · {} {}", fmt_qty(d), tr("days"));
@@ -84,7 +84,7 @@ impl From<&Coverage> for PlanLine {
                     "{} {} {}",
                     tr("Missing"),
                     fmt_qty(c.missing),
-                    tr(&c.target.unit)
+                    crate::i18n::tr_unit(c.missing, &c.target.unit)
                 )
             },
             cells: Vec::new(),
@@ -292,8 +292,8 @@ struct PlanPrintT {
     msg: Option<String>,
     tab: &'static str,
     undo: Option<String>,
-    people: i64,
-    days: i64,
+    head: String,
+    days: String,
     today: String,
     pct: u32,
     weakest: Option<String>,
@@ -334,13 +334,13 @@ const PRINT_EXTRAS: &[&str] = &[
 pub(super) async fn plan_print(State(s): St) -> Res<Html<String>> {
     let today = db::today();
     let plan = s.store.plan(today)?;
-    let unit = |v: f64, u: &str| format!("{} {}", fmt_qty(v), tr(u));
+    let unit = |v: f64, u: &str| format!("{} {}", fmt_qty(v), crate::i18n::tr_unit(v, u));
     let soon = stock::rules::expiring(s.store.batches(None)?, today, plan.days)
         .into_iter()
         .filter(|b| b.days_left.is_some_and(|d| d >= 0))
         .map(|b| PrintBatch {
             qty: unit(b.batch.qty, &b.batch.unit),
-            when: b.batch.expires_on.clone().unwrap_or_default(),
+            when: hdate(b.batch.expires_on.as_deref()),
             name: b.batch.item_name,
         })
         .collect();
@@ -348,11 +348,23 @@ pub(super) async fn plan_print(State(s): St) -> Res<Html<String>> {
         msg: None,
         tab: "plan",
         undo: None,
-        people: plan.people,
-        days: plan.days,
-        today: today.to_string(),
+        head: trf(
+            "{0}, {1}.",
+            &[
+                &trn(plan.people, "1 person", "{0} people"),
+                &trn(plan.days, "1 day", "{0} days"),
+            ],
+        ),
+        days: trn(plan.days, "1 day", "{0} days"),
+        today: hdate(Some(&today.to_string())),
         pct: pct(plan.ratio),
-        weakest: plan.weakest_days.map(fmt_qty),
+        weakest: plan.weakest_days.map(|w| {
+            if w == 1.0 {
+                tr("1 day")
+            } else {
+                trf("{0} days", &[&fmt_qty(w)])
+            }
+        }),
         lines: plan
             .lines
             .iter()
@@ -375,11 +387,10 @@ pub(super) async fn plan_print(State(s): St) -> Res<Html<String>> {
 
 /// Days of self-sufficiency that public bodies in Europe recommend. Only the
 /// length: quantities stay with the household's own targets.
-const PLAN_PRESETS: &[(i64, &str)] = &[
+pub(crate) const PLAN_PRESETS: &[(i64, &str)] = &[
     (3, "72 hours (EU)"),
     (7, "1 week (Sweden, Switzerland)"),
     (10, "10 days (Germany, BBK)"),
-    (14, "2 weeks"),
 ];
 
 #[derive(Deserialize)]
@@ -471,7 +482,7 @@ pub(super) async fn add_cash(State(s): St, Form(f): Form<CashForm>) -> Response 
             let adult = opt_f64(&f.adult)?
                 .ok_or_else(|| anyhow::anyhow!("amount per adult is required"))?;
             s.store.add_target(
-                "Cash in small notes",
+                rules::cash_label("per_adult"),
                 "cash",
                 "per_adult",
                 adult,
@@ -479,7 +490,7 @@ pub(super) async fn add_cash(State(s): St, Form(f): Form<CashForm>) -> Response 
             )?;
             if let Some(child) = opt_f64(&f.child)?.filter(|c| *c > 0.0) {
                 s.store.add_target(
-                    "Cash in small notes",
+                    rules::cash_label("per_child"),
                     "cash",
                     "per_child",
                     child,
@@ -496,23 +507,12 @@ pub(super) async fn plan_to_shopping(State(s): St) -> Response {
         "/shopping",
         (|| {
             let plan = s.store.plan(db::today())?;
-            let open: Vec<String> = s
-                .store
-                .shopping()?
-                .into_iter()
-                .filter(|e| !e.done)
-                .map(|e| e.label)
-                .collect();
             let mut n = 0;
             for c in plan.gaps() {
-                let label = format!(
-                    "{} ({} {} missing)",
-                    c.target.label,
-                    fmt_qty(c.missing),
-                    c.target.unit
-                );
-                if !open.iter().any(|l| l.starts_with(&c.target.label)) {
-                    s.store.add_shopping(&label, None, Some(c.missing))?;
+                if s.store
+                    .add_shopping(&c.target.label, None, Some(c.missing))?
+                    .1
+                {
                     n += 1;
                 }
             }

@@ -133,8 +133,5 @@ pub(super) async fn delete_attachment(State(s): St, Path(id): Path<i64>) -> Res<
         return Ok(not_found());
     };
     s.store.delete_attachment(id)?;
-    if crate::files::is_safe_name(&a.stored) {
-        let _ = std::fs::remove_file(s.cfg.files_dir().join(&a.stored));
-    }
     Ok(back(&format!("/items/{}", a.item_id), "Removed"))
 }

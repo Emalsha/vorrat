@@ -299,3 +299,13 @@ pub fn power_cut(
         no_cook: rest,
     }
 }
+
+/// The label of a cash target, so the amount per adult and the amount per
+/// child read as two different lines.
+pub(crate) fn cash_label(mode: &str) -> &'static str {
+    if mode == "per_child" {
+        "Cash per child, in small notes"
+    } else {
+        "Cash per adult, in small notes"
+    }
+}

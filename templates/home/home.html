@@ -10,7 +10,7 @@
   <div class="col" id="attention">
   {% if attention == 0 %}
   <h2>{{ "Needs attention"|t }}</h2>
-  <div class="card"><p class="empty m0"><span class="status ok">{% let icon = "ok" %}{% include "_icon.html" %}{{ "Nothing needs attention."|t }}</span></p></div>
+  <div class="card"><p class="empty m0">{% if has_stock %}<span class="status ok">{% let icon = "ok" %}{% include "_icon.html" %}{{ "Nothing expires soon or runs low."|t }}</span>{% else %}{{ "Nothing in stock yet."|t }} <a href="/add">{{ "Add what you have"|t }}</a>.{% endif %}</p></div>
   {% endif %}
   {% if !expired.is_empty() %}
   <h2>{% let icon = "crit" %}{% include "_icon.html" %} {{ "Expired"|t }} <span class="small">· {{ expired.len() }}</span></h2>

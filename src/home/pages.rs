@@ -33,10 +33,15 @@ struct HomeT {
     gaps: Vec<String>,
     recent: Vec<String>,
     month_note: Option<String>,
+    has_stock: bool,
 }
 
-/// The home page.
+/// The home page. `has_stock` tells "nothing in stock yet" apart from "nothing
+/// expires soon or runs low".
 pub(super) async fn home(State(s): St, Query(f): Query<Flash>) -> Res<Html<String>> {
+    if super::welcome::first_run(&s.store)? {
+        return super::welcome::household_view(&s.store, f.msg);
+    }
     let today = db::today();
     let snap = s.store.snapshot(today)?;
     let month = today.format("%Y-%m-01").to_string();
@@ -99,5 +104,6 @@ pub(super) async fn home(State(s): St, Query(f): Query<Flash>) -> Res<Html<Strin
         gaps: gap_labels(&plan),
         recent,
         month_note,
+        has_stock: !snap.batches.is_empty(),
     })
 }

@@ -207,8 +207,8 @@ pub(super) async fn api_add_shopping(State(s): St, Json(e): Json<ApiShopping>) -
         if e.qty.is_some_and(|q| !(q.is_finite() && q > 0.0)) {
             anyhow::bail!("quantity must be positive");
         }
-        let id = s.store.add_shopping(&label, e.item_id, e.qty)?;
-        Ok(serde_json::json!({ "id": id }))
+        let (id, new) = s.store.add_shopping(&label, e.item_id, e.qty)?;
+        Ok(serde_json::json!({ "id": id, "new": new }))
     })();
     api_result(StatusCode::CREATED, r)
 }

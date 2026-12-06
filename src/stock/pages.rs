@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use super::rules;
 use crate::essentials::queries::MED_FORMS;
-use crate::i18n::{tr, trf};
+use crate::i18n::{tr, tr_unit, trf};
 use crate::locations::queries::Location;
 use crate::stock::queries::{Attachment, Item, ItemQuery, NewItem, Sort, CATEGORIES, KINDS, UNITS};
 use crate::stock::rules::{fmt_qty, Dated, Status};
@@ -36,7 +36,7 @@ pub(crate) struct BatchRow {
 impl From<&Dated> for BatchRow {
     fn from(d: &Dated) -> Self {
         let b = &d.batch;
-        let mut sub = format!("{} {}", fmt_qty(b.qty), tr(&b.unit));
+        let mut sub = format!("{} {}", fmt_qty(b.qty), tr_unit(b.qty, &b.unit));
         if let Some(l) = &b.location_name {
             sub += &format!(" · {l}");
         }
@@ -74,7 +74,7 @@ pub(crate) struct ItemRow {
 
 impl From<&Item> for ItemRow {
     fn from(i: &Item) -> Self {
-        let mut sub = format!("{} {}", fmt_qty(i.total), tr(&i.unit));
+        let mut sub = format!("{} {}", fmt_qty(i.total), tr_unit(i.total, &i.unit));
         let mut detail = Vec::new();
         if i.min_qty > 0.0 {
             sub += &format!(" {} {}", tr("of min"), fmt_qty(i.min_qty));
@@ -95,7 +95,7 @@ impl From<&Item> for ItemRow {
             name: i.name.clone(),
             sub,
             count: fmt_qty(i.total),
-            unit: tr(&i.unit),
+            unit: tr_unit(i.total, &i.unit),
             detail: detail.join(" · "),
             status: {
                 let days = rules::days_left(i.next_expiry.as_deref(), db::today());
@@ -289,7 +289,11 @@ pub(super) async fn item_page(
             .as_deref()
             .and_then(essentials::rules::find)
             .map(|c| c.label),
-        total: fmt_qty(item.total),
+        total: format!(
+            "{} {}",
+            fmt_qty(item.total),
+            tr_unit(item.total, &item.unit)
+        ),
         min_qty: fmt_qty(item.min_qty),
         batches: batches.iter().map(BatchRow::from).collect(),
         history,
@@ -355,6 +359,7 @@ struct AddT {
     similar: Vec<ItemRow>,
     kinds: &'static [&'static str],
     units: &'static [&'static str],
+    size_units: &'static [&'static str],
     categories: &'static [&'static str],
     locations: Vec<Location>,
 }
@@ -404,6 +409,7 @@ pub(super) async fn add_page(State(s): St, Query(mut p): Query<Prefill>) -> Res<
         undo: None,
         kinds: KINDS,
         units: UNITS,
+        size_units: &UNITS[1..],
         categories: CATEGORIES,
         locations: s.store.locations()?,
     })
@@ -524,7 +530,8 @@ pub(super) async fn use_item(
     let to = safe_back(f.back.clone(), format!("/items/{id}"));
     let r = (|| -> anyhow::Result<(String, Option<String>)> {
         let waste = f.waste.is_some();
-        let cp = s.store.checkpoint(id)?;
+        let mut cp = s.store.checkpoint(id)?;
+        cp["back"] = to.clone().into();
         let taken = s.store.consume(
             id,
             opt_f64(&f.qty)?.unwrap_or(1.0),
@@ -550,11 +557,51 @@ pub(super) async fn use_item(
     }
 }
 
+/// Undoes an action and goes back to the page it was done on, or else the
+/// item's page.
 pub(super) async fn undo(State(s): St, Path(token): Path<String>) -> Response {
+    let from = s.store.undo_back(&token).ok().flatten();
     match s.store.undo(&token) {
-        Ok((Some(id), m)) => back(&format!("/items/{id}"), m),
+        Ok((Some(id), m)) => back(&safe_back(from, format!("/items/{id}")), m),
         Ok((None, m)) => back("/", m),
         Err(e) => back("/", format!("Not undone: {e}")),
+    }
+}
+
+#[derive(Deserialize)]
+pub(super) struct MoveForm {
+    location_id: Option<String>,
+    qty: Option<String>,
+}
+
+/// Moves stock to another place, all of a batch or part of it. Undo puts it
+/// back.
+pub(super) async fn move_batch(
+    State(s): St,
+    Path(id): Path<i64>,
+    Form(f): Form<MoveForm>,
+) -> Response {
+    let r = (|| -> anyhow::Result<(i64, String, String)> {
+        let Some((item_id, _)) = s.store.batch(id)? else {
+            anyhow::bail!("no such batch")
+        };
+        let to = opt_i64(&f.location_id).ok_or_else(|| anyhow::anyhow!("choose a place"))?;
+        let qty = opt_f64(&f.qty)?.ok_or_else(|| anyhow::anyhow!("quantity must be positive"))?;
+        let cp = s.store.checkpoint(item_id)?;
+        s.store.move_batch(id, to, qty)?;
+        let place = s
+            .store
+            .locations()?
+            .into_iter()
+            .find(|l| l.id == to)
+            .map(|l| l.path)
+            .unwrap_or_default();
+        let msg = trf("Moved {0} to {1}", &[&fmt_qty(qty), &place]);
+        Ok((item_id, msg.clone(), s.store.save_undo(cp, &msg)?))
+    })();
+    match r {
+        Ok((item, m, token)) => back_undo(&format!("/items/{item}"), m, &token),
+        Err(e) => back("/", not_saved(&e)),
     }
 }
 
@@ -595,15 +642,13 @@ pub(super) async fn set_minimum(
     )
 }
 
+/// Deletes an item after the confirm step on its page. It is only marked as
+/// deleted, so the message offers Undo.
 pub(super) async fn delete_item(State(s): St, Path(id): Path<i64>) -> Response {
-    let files = s.store.item_files(id).unwrap_or_default();
-    let r = s.store.delete_item(id);
-    if r.is_ok() {
-        for f in files.iter().filter(|f| crate::files::is_safe_name(f)) {
-            let _ = std::fs::remove_file(s.cfg.files_dir().join(f));
-        }
+    match s.store.delete_item(id) {
+        Ok(token) => back_undo("/items", tr("Deleted"), &token),
+        Err(e) => back(&format!("/items/{id}"), not_saved(&e)),
     }
-    done("/items", r.map(|_| "Deleted".into()))
 }
 
 #[derive(Template)]
@@ -675,7 +720,7 @@ pub(super) async fn edit_item(
     Path(id): Path<i64>,
     Form(f): Form<EditForm>,
 ) -> Response {
-    let r = (|| -> anyhow::Result<()> {
+    let r = (|| -> anyhow::Result<bool> {
         s.store.update_item(
             id,
             NewItem {
@@ -697,7 +742,11 @@ pub(super) async fn edit_item(
         )
     })();
     match r {
-        Ok(()) => back(&format!("/items/{id}"), "Saved"),
+        Ok(true) => back(&format!("/items/{id}"), "Saved"),
+        Ok(false) => back(
+            &format!("/items/{id}"),
+            "Saved. The amounts stayed as they were: these two units can't be converted.",
+        ),
         Err(e) => back(&format!("/items/{id}/edit"), not_saved(&e)),
     }
 }
@@ -729,57 +778,81 @@ pub(super) async fn delete_batch(
 }
 
 /// Expiry and renewal dates as an iCal feed, for the phone's calendar.
-pub(super) async fn calendar(State(s): St) -> Res<Response> {
+/// The expiry and renewal dates as an iCalendar feed. A calendar service
+/// fetches it, so medicines and documents are not named (AGENTS.md rule 14);
+/// each event links to its page in Vorrat instead.
+pub(super) async fn calendar(State(s): St, headers: axum::http::HeaderMap) -> Res<Response> {
     let esc = |t: &str| {
         t.replace('\\', "\\\\")
             .replace(';', "\\;")
             .replace(',', "\\,")
             .replace('\n', "\\n")
     };
+    let base = crate::web::view::base_url(&s.cfg.public_url, &headers);
     let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%SZ");
     let mut out = vec![
         "BEGIN:VCALENDAR".to_string(),
         "VERSION:2.0".into(),
         "PRODID:-//Vorrat//Vorrat//EN".into(),
-        "X-WR-CALNAME:Vorrat expiry dates".into(),
+        format!(
+            "X-WR-CALNAME:{}",
+            esc(&tr("Vorrat: expiry and renewal dates"))
+        ),
         "CALSCALE:GREGORIAN".into(),
     ];
-    for b in s.store.dated_batches()? {
-        let Some(d) = b
-            .expires_on
-            .as_deref()
-            .and_then(|e| NaiveDate::parse_from_str(e, "%Y-%m-%d").ok())
-        else {
-            continue;
+    let mut event = |uid: String, day: NaiveDate, summary: String, item_id: i64, place: &str| {
+        let link = format!("{base}/items/{item_id}");
+        let description = if place.is_empty() {
+            link.clone()
+        } else {
+            format!("{place}\n{link}")
         };
-        let mut summary = format!(
-            "{}: {}",
-            if b.kind == "document" {
-                "Renew"
-            } else {
-                "Expires"
-            },
-            b.item_name
-        );
-        if b.kind != "document" {
-            summary += &format!(" ({} {})", fmt_qty(b.qty), b.unit);
-        }
         out.extend([
             "BEGIN:VEVENT".to_string(),
-            format!("UID:vorrat-batch-{}@vorrat", b.id),
+            format!("UID:{uid}@vorrat"),
             format!("DTSTAMP:{stamp}"),
-            format!("DTSTART;VALUE=DATE:{}", d.format("%Y%m%d")),
+            format!("DTSTART;VALUE=DATE:{}", day.format("%Y%m%d")),
             format!(
                 "DTEND;VALUE=DATE:{}",
-                d.succ_opt().unwrap_or(d).format("%Y%m%d")
+                day.succ_opt().unwrap_or(day).format("%Y%m%d")
             ),
             format!("SUMMARY:{}", esc(&summary)),
-            format!(
-                "DESCRIPTION:{}",
-                esc(b.location_name.as_deref().unwrap_or(""))
-            ),
+            format!("DESCRIPTION:{}", esc(&description)),
+            format!("URL:{link}"),
             "END:VEVENT".into(),
         ]);
+    };
+    let date = |d: Option<&str>| d.and_then(|e| NaiveDate::parse_from_str(e, "%Y-%m-%d").ok());
+    for b in s.store.dated_batches()? {
+        let Some(d) = date(b.expires_on.as_deref()) else {
+            continue;
+        };
+        let qty = format!("{} {}", fmt_qty(b.qty), tr_unit(b.qty, &b.unit));
+        let summary = if b.kind == "document" {
+            tr("Renew a document")
+        } else if b.category.as_deref() == Some("medicine") {
+            trf("A medicine expires ({0})", &[&qty])
+        } else {
+            trf("Expires: {0} ({1})", &[&b.item_name, &qty])
+        };
+        event(
+            format!("vorrat-batch-{}", b.id),
+            d,
+            summary,
+            b.item_id,
+            b.location_name.as_deref().unwrap_or(""),
+        );
+    }
+    for dose in s.store.doses()? {
+        if let Some(d) = date(dose.renew_on.as_deref()) {
+            event(
+                format!("vorrat-renew-{}", dose.item_id),
+                d,
+                tr("Renew a prescription"),
+                dose.item_id,
+                "",
+            );
+        }
     }
     out.push("END:VCALENDAR".into());
     Ok((

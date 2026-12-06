@@ -17,6 +17,7 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/settings/test-push", post(pages::test_push))
         .route("/settings/backup", post(pages::backup_now))
         .route("/settings/lang", post(pages::set_lang))
+        .route("/settings/calendar-key", post(pages::new_calendar_key))
         .route("/export/vorrat.json", get(pages::export_json))
         .route("/export/stock.csv", get(pages::export_csv))
         .route("/export/vorrat.db", get(pages::export_db))

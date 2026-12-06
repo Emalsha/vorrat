@@ -8,7 +8,7 @@
   <div class="card pad">
     <div class="item-head">
       <div class="grow">
-        <p class="qty-big m0">{{ total }} <small>{{ item.unit|t }}</small></p>
+        <p class="qty-big m0">{{ total }}</p>
         <div class="muted small">{{ "in stock"|t }} · {{ item.kind|t }}{% if let Some(c) = item.category %} · {{ c|t }}{% endif %}{% if let Some(bc) = item.barcode %} · {{ bc }}{% endif %}{% if item.no_cook %} · {{ "needs no cooking"|t }}{% endif %}</div>
       </div>
       {% if let Some(img) = item.image %}<img class="form-pic" src="/files/{{ img }}" alt="">{% endif %}
@@ -36,7 +36,18 @@
       <div class="flex pad pt0">
         <form method="post" action="/batches/{{ b.id }}/open" class="inline"><button class="btn small">{{ "Opened"|t }}</button></form>
         <form method="post" action="/batches/{{ b.id }}/delete" class="inline"><input type="hidden" name="back" value="{{ back_to }}"><button class="btn small danger">{{ "Remove batch"|t }}</button></form>
-      </div></li>
+      </div>
+      {% if !locations.is_empty() %}<details class="pad pt0">
+        <summary class="row-line between"><b>{{ "Move to another place"|t }}</b>{% let icon = "chev" %}{% include "_icon.html" %}</summary>
+        <form method="post" action="/batches/{{ b.id }}/move" class="stack mt">
+          <div class="grid2">
+            <label>{{ "To"|t }} <select name="location_id" required><option value="">—</option>{% for l in locations %}<option value="{{ l.id }}">{{ l.path }}</option>{% endfor %}</select></label>
+            <label>{{ "Quantity"|t }} <input name="qty" inputmode="decimal" value="{{ b.qty }}"></label>
+          </div>
+          <p class="muted small m0">{{ "Grab bags are places too, so this also packs a bag."|t }}</p>
+          <button class="btn small primary">{{ "Move"|t }}</button>
+        </form>
+      </details>{% endif %}</li>
     {% else %}<li class="empty">{{ "None in stock."|t }}</li>{% endfor %}
   </ul></div>
 
@@ -126,7 +137,13 @@
     {% for h in history %}<li class="pad small">{{ h }}</li>{% else %}<li class="empty">{{ "No history."|t }}</li>{% endfor %}
   </ul></details>
 
-  <form method="post" action="/items/{{ item.id }}/delete" class="mt"><button class="btn danger block">{{ "Delete item and all its stock"|t }}</button></form>
+  <details class="confirm mt">
+    <summary class="btn danger block">{{ "Delete item and all its stock"|t }}</summary>
+    <div class="card pad stack">
+      <p class="m0">{{ "Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it."|t }}</p>
+      <form method="post" action="/items/{{ item.id }}/delete"><button class="btn danger block">{{ "Yes, delete it"|t }}</button></form>
+    </div>
+  </details>
   </div>
 </div>
 {% endblock %}

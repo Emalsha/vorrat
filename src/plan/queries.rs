@@ -96,7 +96,7 @@ impl Store {
     pub fn targets(&self) -> Result<Vec<Target>> {
         let c = self.r();
         let mut st = c.prepare_cached(
-            "SELECT id, label, category, mode, amount, unit, sort FROM targets ORDER BY sort, id",
+            "SELECT id, label, category, mode, amount, unit, sort FROM live_targets ORDER BY sort, id",
         )?;
         let v = st
             .query_map([], |r| {
@@ -149,9 +149,12 @@ impl Store {
         Ok(())
     }
 
+    /// Marks a plan target as deleted.
     pub fn delete_target(&self, id: i64) -> Result<()> {
-        self.c()
-            .execute("DELETE FROM targets WHERE id = ?1", [id])?;
+        self.c().execute(
+            "UPDATE targets SET deleted_at = ?1 WHERE id = ?2",
+            rusqlite::params![crate::db::now(), id],
+        )?;
         Ok(())
     }
 }

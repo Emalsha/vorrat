@@ -146,7 +146,7 @@ pub(super) async fn essentials_page(State(s): St, Query(f): Query<Flash>) -> Res
                     stock: format!(
                         "{} {} · {}",
                         fmt_qty(m.have),
-                        tr(&m.item.unit),
+                        crate::i18n::tr_unit(m.have, &m.item.unit),
                         crate::i18n::trf("{0} a day", &[&fmt_qty(m.dose.per_day)])
                     ),
                     days: fmt_qty(m.days),
@@ -316,9 +316,13 @@ pub(super) async fn check_action(
         }
         "shop" => done(
             page,
-            s.store
-                .add_shopping(&label, None, None)
-                .map(|_| "Added to the shopping list".into()),
+            s.store.add_shopping(c.label, None, None).map(|(_, new)| {
+                if new {
+                    "Added to the shopping list".into()
+                } else {
+                    "Already on the list".into()
+                }
+            }),
         ),
         "link" => done(
             page,

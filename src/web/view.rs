@@ -91,3 +91,20 @@ pub(crate) fn hdate(s: Option<&str>) -> String {
         .map(|d| d.format(&fmt).to_string())
         .unwrap_or_else(|| tr("no date"))
 }
+
+/// This server's address for links that leave the browser (a calendar
+/// subscription): `VORRAT_PUBLIC_URL`, else the address the request came to.
+pub(crate) fn base_url(public_url: &str, headers: &axum::http::HeaderMap) -> String {
+    if !public_url.is_empty() {
+        return public_url.trim_end_matches('/').to_string();
+    }
+    let host = headers
+        .get(axum::http::header::HOST)
+        .and_then(|h| h.to_str().ok())
+        .filter(|h| {
+            h.chars()
+                .all(|c| c.is_ascii_alphanumeric() || ".-:[]".contains(c))
+        })
+        .unwrap_or("127.0.0.1:8087");
+    format!("http://{host}")
+}

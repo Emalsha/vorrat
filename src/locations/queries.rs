@@ -25,7 +25,7 @@ impl Store {
     pub fn locations(&self) -> Result<Vec<Location>> {
         let rows: Vec<(i64, String, Option<i64>)> = {
             let c = self.r();
-            let mut st = c.prepare_cached("SELECT id, name, parent_id FROM locations")?;
+            let mut st = c.prepare_cached("SELECT id, name, parent_id FROM live_locations")?;
             let v = st
                 .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
                 .collect::<rusqlite::Result<_>>()?;
@@ -112,16 +112,36 @@ impl Store {
     /// Distinct items stored per location.
     pub fn location_counts(&self) -> Result<HashMap<i64, i64>> {
         let c = self.r();
-        let mut st = c.prepare_cached("SELECT location_id, COUNT(DISTINCT item_id) FROM batches WHERE location_id IS NOT NULL GROUP BY location_id")?;
+        let mut st = c.prepare_cached("SELECT b.location_id, COUNT(DISTINCT b.item_id) FROM batches b JOIN live_items i ON i.id = b.item_id WHERE b.location_id IS NOT NULL GROUP BY b.location_id")?;
         let v = st
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?;
         Ok(v)
     }
 
+    /// Marks a place as deleted. What was in it, the places inside it and the
+    /// items that used it as their usual place no longer point at it, as when
+    /// rows were erased.
     pub fn delete_location(&self, id: i64) -> Result<()> {
-        self.c()
-            .execute("DELETE FROM locations WHERE id = ?1", [id])?;
+        let mut c = self.c();
+        let tx = c.transaction()?;
+        tx.execute(
+            "UPDATE batches SET location_id = NULL WHERE location_id = ?1",
+            [id],
+        )?;
+        tx.execute(
+            "UPDATE locations SET parent_id = NULL WHERE parent_id = ?1",
+            [id],
+        )?;
+        tx.execute(
+            "UPDATE items SET default_location_id = NULL WHERE default_location_id = ?1",
+            [id],
+        )?;
+        tx.execute(
+            "UPDATE locations SET deleted_at = ?1 WHERE id = ?2",
+            rusqlite::params![crate::db::now(), id],
+        )?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -132,7 +152,7 @@ impl Store {
             "SELECT COALESCE(i.default_location_id,
                     (SELECT b.location_id FROM batches b WHERE b.item_id = i.id AND b.location_id IS NOT NULL
                      GROUP BY b.location_id ORDER BY SUM(b.qty) DESC LIMIT 1))
-             FROM items i WHERE i.category = ?1",
+             FROM live_items i WHERE i.category = ?1",
         )?;
         let v = st
             .query_map([category], |r| r.get(0))?

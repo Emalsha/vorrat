@@ -24,6 +24,7 @@
   {% endfor %}
 </ul></div>
 <p class="small noprint"><a href="/add?location_id={{ place }}">{{ "Put something in this bag"|t }} ›</a> <span class="muted">{{ path }}</span></p>
+<p class="muted small noprint">{{ "To pack something you already have, open it in the stock list and move it here."|t }}</p>
 {% else %}
 <form method="post" action="/grab-bag/{{ b.member }}" class="card pad noprint">
   <button class="btn block">{{ "Make a grab bag"|t }}</button>

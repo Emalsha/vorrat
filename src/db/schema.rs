@@ -21,6 +21,10 @@ use crate::db::Store;
 ///   for an entry of the first-aid or essentials checklist.
 /// - v5: items can be marked as food that needs no cooking, so the power-cut
 ///   page and the plan can show what can be eaten without power.
+/// - v6: nothing a person deletes is erased. Items, places, people and pets,
+///   plan targets, shopping entries and attachments get `deleted_at`, and the
+///   `live_*` views show only what was not deleted; pages read those. Sign-in
+///   sessions are kept, as a hash of the token, so a restart signs nobody out.
 const SCHEMA: &[&str] = &[
     r#"
     CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -160,6 +164,23 @@ const SCHEMA: &[&str] = &[
     "#,
     r#"
     ALTER TABLE items ADD COLUMN no_cook INTEGER NOT NULL DEFAULT 0;
+    "#,
+    r#"
+    ALTER TABLE items ADD COLUMN deleted_at TEXT;
+    ALTER TABLE locations ADD COLUMN deleted_at TEXT;
+    ALTER TABLE members ADD COLUMN deleted_at TEXT;
+    ALTER TABLE targets ADD COLUMN deleted_at TEXT;
+    ALTER TABLE shopping ADD COLUMN deleted_at TEXT;
+    ALTER TABLE attachments ADD COLUMN deleted_at TEXT;
+    CREATE VIEW live_items AS SELECT * FROM items WHERE deleted_at IS NULL;
+    CREATE VIEW live_locations AS SELECT * FROM locations WHERE deleted_at IS NULL;
+    CREATE VIEW live_members AS SELECT * FROM members WHERE deleted_at IS NULL;
+    CREATE VIEW live_targets AS SELECT * FROM targets WHERE deleted_at IS NULL;
+    CREATE VIEW live_shopping AS SELECT * FROM shopping WHERE deleted_at IS NULL
+        AND (item_id IS NULL OR item_id IN (SELECT id FROM items WHERE deleted_at IS NULL));
+    CREATE VIEW live_attachments AS SELECT * FROM attachments WHERE deleted_at IS NULL
+        AND item_id IN (SELECT id FROM items WHERE deleted_at IS NULL);
+    CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
     "#,
 ];
 

@@ -1,55 +1,80 @@
 //! Optional sign-in: one household password (`VORRAT_PASSWORD`). Sessions are
-//! random tokens kept in memory, so a restart signs everyone out and signing
-//! out really ends the session.
+//! random tokens; the database keeps only a SHA-256 hash of each, so a
+//! restart signs nobody out and a copy of the database can't be used to sign
+//! in. Signing out deletes the session.
 
 pub mod pages;
 
-use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use axum::routing::{get, post};
 use axum::Router;
+use rusqlite::params;
 
+use crate::db::Store;
 use crate::web::AppState;
 
 pub const COOKIE: &str = "vorrat_session";
 pub const SESSION_DAYS: u64 = 30;
 const MAX_FAILS: u32 = 5;
 const LOCKOUT: Duration = Duration::from_secs(60);
+/// How session expiry times are stored, so they compare as text.
+const STAMP: &str = "%Y-%m-%dT%H:%M:%SZ";
 
+/// Wrong-password counting for the lockout. Sessions themselves are in the
+/// database.
 #[derive(Default)]
 pub struct Sessions {
-    live: Mutex<HashMap<String, Instant>>,
     fails: Mutex<(u32, Option<Instant>)>,
+}
+
+/// The stored form of a token.
+fn hash(token: &str) -> String {
+    ring::digest::digest(&ring::digest::SHA256, token.as_bytes())
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 impl Sessions {
     /// A new session token, or `None` if the OS has no randomness to give.
-    pub fn create(&self) -> Option<String> {
+    pub fn create(&self, store: &Store) -> Option<String> {
         let mut b = [0u8; 32];
         getrandom::getrandom(&mut b).ok()?;
         let token: String = b.iter().map(|x| format!("{x:02x}")).collect();
-        let mut live = self.live.lock().unwrap_or_else(|e| e.into_inner());
-        let now = Instant::now();
-        live.retain(|_, exp| *exp > now);
-        live.insert(
-            token.clone(),
-            now + Duration::from_secs(SESSION_DAYS * 86_400),
-        );
+        let now = chrono::Utc::now();
+        let expires = now + chrono::Duration::days(SESSION_DAYS as i64);
+        let c = store.c();
+        c.execute(
+            "DELETE FROM sessions WHERE expires_at <= ?1",
+            [now.format(STAMP).to_string()],
+        )
+        .ok()?;
+        c.execute(
+            "INSERT INTO sessions (token_hash, expires_at) VALUES (?1, ?2)",
+            params![hash(&token), expires.format(STAMP).to_string()],
+        )
+        .ok()?;
         Some(token)
     }
 
-    pub fn valid(&self, token: &str) -> bool {
-        let live = self.live.lock().unwrap_or_else(|e| e.into_inner());
-        live.get(token).is_some_and(|exp| *exp > Instant::now())
+    pub fn valid(&self, store: &Store, token: &str) -> bool {
+        store
+            .r()
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sessions WHERE token_hash = ?1 AND expires_at > ?2)",
+                params![hash(token), chrono::Utc::now().format(STAMP).to_string()],
+                |r| r.get(0),
+            )
+            .unwrap_or(false)
     }
 
-    pub fn end(&self, token: &str) {
-        self.live
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .remove(token);
+    pub fn end(&self, store: &Store, token: &str) {
+        let _ = store
+            .c()
+            .execute("DELETE FROM sessions WHERE token_hash = ?1", [hash(token)]);
     }
 
     /// While locked out after too many wrong passwords, how long to wait.

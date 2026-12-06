@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ "Welcome"|t }} · Vorrat{% endblock %}
+{% block heading %}{{ "Welcome to Vorrat"|t }}{% endblock %}
+{% block content %}
+<div class="cols">
+  <div class="col">
+  <p class="small mt"><b>{{ "Step 2 of 2"|t }}</b> · {{ "How many days to plan for"|t }}</p>
+  <p>{{ intro }}</p>
+  <form method="post" action="/welcome/length" class="card pad stack">
+    <fieldset class="choices">
+      <legend class="vh">{{ "Days"|t }}</legend>
+      {% for (d, label) in choices %}
+      <label class="check-label"><input type="radio" name="days" value="{{ d }}" {% if days == *d %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+      <label class="check-label"><input type="radio" name="days" value="other" {% if custom %}checked{% endif %}> {{ "Other"|t }} <input name="other" type="number" inputmode="numeric" min="1" max="365" class="qty" value="{% if custom %}{{ days }}{% endif %}" aria-label="{{ "Days"|t }}"></label>
+    </fieldset>
+    {% if numbers %}
+    <label class="check-label"><input type="checkbox" name="numbers" value="1" checked> {{ "Also use the guide's amounts for drinking water and cash"|t }}</label>
+    {% endif %}
+    <button class="btn primary block big">{{ "Finish"|t }}</button>
+  </form>
+  <p class="small"><a href="/welcome">{{ "Back"|t }}</a></p>
+  </div>
+</div>
+{% endblock %}

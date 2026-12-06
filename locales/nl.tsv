@@ -80,11 +80,6 @@ History	Geschiedenis
 No history.	Geen geschiedenis.
 Delete item and all its stock	Artikel en alle voorraad verwijderen
 Counted in	Geteld in
-Alert below	Waarschuwen onder
-0 = no alert	0 = geen waarschuwing
-Content per piece	Inhoud per stuk
-e.g. 400	bijv. 400
-Content per piece lets the emergency plan count a 400 g can as 0.4 kg.	Met de inhoud per stuk telt het noodplan een blik van 400 g als 0,4 kg.
 Once opened, use within (days)	Na openen gebruiken binnen (dagen)
 e.g. 4 for milk; empty keeps the printed date	bijv. 4 voor melk; leeg = gedrukte datum
 Usual location	Vaste plek
@@ -166,7 +161,6 @@ Set	Stel
 (and optionally VORRAT_NTFY_URL for a self-hosted ntfy) to get a daily reminder on your phone.	in (en eventueel VORRAT_NTFY_URL voor een eigen ntfy) om dagelijks een herinnering op je telefoon te krijgen.
 Send a test push now	Nu een testbericht sturen
 Calendar	Agenda
-Subscribe to this address in your phone's calendar to see expiry and renewal dates there:	Abonneer je op dit adres in de agenda van je telefoon om vervaldata en verlengingen daar te zien:
 Backup	Back-up
 Every night at	Elke nacht om
 Back up now	Nu back-up maken
@@ -223,7 +217,6 @@ other	overig
 72 hours (EU)	72 uur (EU)
 1 week (Sweden, Switzerland)	1 week (Zweden, Zwitserland)
 10 days (Germany, BBK)	10 dagen (Duitsland, BBK)
-2 weeks	2 weken
 Torch and spare batteries	Zaklamp en reservebatterijen
 Battery or wind-up radio	Radio op batterijen of met slinger
 First-aid kit	EHBO-doos
@@ -313,7 +306,6 @@ Nothing stored in a fridge.	Niets in een koelkast.
 A full freezer keeps about 48 hours, a half-full one about 24, if the door stays shut.	Een volle vriezer houdt het ongeveer 48 uur, een halfvolle ongeveer 24, als de deur dicht blijft.
 Nothing stored in a freezer.	Niets in een vriezer.
 Then shelf-stable food you can eat without a stove, soonest first. Your emergency plan shows how long it lasts.	Daarna houdbaar voedsel dat je zonder fornuis kunt eten, wat het eerst verloopt eerst. Je noodplan laat zien hoelang het duurt.
-Times follow common food-safety guidance (USDA). When in doubt, throw it out.	De tijden volgen gangbare voedselveiligheidsadviezen (USDA). Bij twijfel: weggooien.
 Locations count as fridge or freezer by their name.	Plekken tellen als koelkast of vriezer op basis van hun naam.
 Demo: try anything. The data resets every night.	Demo: probeer alles uit. De gegevens worden elke nacht teruggezet.
 Not available in the demo	Niet beschikbaar in de demo
@@ -491,7 +483,6 @@ Shown: {0}	Getoond: {0}
 Nothing matches.	Niets gevonden.
 Show everything	Alles tonen
 Needs attention	Aandacht nodig
-Nothing needs attention.	Niets vraagt nu aandacht.
 Expires soon	Verloopt binnenkort
 of {0} days	van {0} dagen
 Covered	Gedekt
@@ -665,3 +656,95 @@ choose a country first	kies eerst een land
 the file is empty	het bestand is leeg
 barcode is empty or too long	de barcode is leeg of te lang
 a household can have at most 50 people and pets	een huishouden kan hoogstens 50 personen en dieren hebben
+a medicine	een medicijn
+a document	een document
+Nothing expires soon or runs low.	Niets verloopt binnenkort of raakt op.
+Nothing in stock yet.	Nog niets in voorraad.
+Add what you have	Voeg toe wat je hebt
+Welcome	Welkom
+Welcome to Vorrat	Welkom bij Vorrat
+Vorrat keeps track of what is in the house, warns you before things expire, and shows what is missing to get through a few days without shops, power or running water.	Vorrat houdt bij wat er in huis is, waarschuwt je voordat iets verloopt en laat zien wat er ontbreekt om een paar dagen zonder winkels, stroom of stromend water te kunnen.
+Everything stays on this device. No account, no tracking.	Alles blijft op dit apparaat. Geen account, geen tracking.
+Step 1 of 2	Stap 1 van 2
+Step 2 of 2	Stap 2 van 2
+Who lives here	Wie hier woont
+Adults	Volwassenen
+Children	Kinderen
+Dogs	Honden
+Cats	Katten
+Other pets	Andere huisdieren
+Not listed, or choose later	Niet in de lijst, of later kiezen
+The country decides which official guide the plan follows. You can add names, ages and needs later on the household page.	Het land bepaalt welke officiële gids het plan volgt. Namen, leeftijden en behoeften kun je later op de huishoudpagina toevoegen.
+Next	Volgende
+Skip and set up later	Overslaan en later instellen
+How many days to plan for	Voor hoeveel dagen je plant
+The official guide for {0} recommends {1} days.	De officiële gids voor {0} raadt {1} dagen aan.
+The official guide for {0} gives no number of days.	De officiële gids voor {0} noemt geen aantal dagen.
+Vorrat has not checked the guide for {0} yet, so it suggests no number of days.	Vorrat heeft de gids voor {0} nog niet gecontroleerd en stelt daarom geen aantal dagen voor.
+Public bodies in Europe recommend between 3 and 10 days.	Overheden in Europa raden 3 tot 10 dagen aan.
+Other	Anders
+Also use the guide's amounts for drinking water and cash	Ook de hoeveelheden uit de gids voor drinkwater en contant geld gebruiken
+Finish	Klaar
+You are set up	Je bent klaar
+You can change this at any time on the plan page.	Je kunt dit altijd wijzigen op de planpagina.
+What to do next	Wat nu
+Add what you already have	Voeg toe wat je al hebt
+Scan a barcode or type the name. Start with water and food that keeps.	Scan een barcode of typ de naam. Begin met water en houdbaar eten.
+See what is missing	Bekijk wat er ontbreekt
+The plan compares your stock with what the guides recommend for your household.	Het plan vergelijkt je voorraad met wat de gidsen voor je huishouden aanraden.
+Open the plan	Plan openen
+Buy the rest over time	Koop de rest geleidelijk
+Put what is missing on the shopping list and tick it off in the shop.	Zet wat ontbreekt op het boodschappenlijstje en vink het af in de winkel.
+Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat waarschuwt je voordat iets verloopt, zodat de voorraad vers blijft: gebruik het oudste eerst en vervang het.
+Go to the start page	Naar de startpagina
+each number must be 0 to 20	elk getal moet tussen 0 en 20 liggen
+the household needs at least one person	het huishouden heeft minstens één persoon nodig
+unknown country	onbekend land
+Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Dit artikel verwijderen? Het verdwijnt uit de voorraad, het plan en het boodschappenlijstje. Direct daarna kun je het ongedaan maken.
+Yes, delete it	Ja, verwijderen
+Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Minimum: zakt de voorraad hieronder, dan waarschuwt Vorrat en stelt het artikel voor het boodschappenlijstje voor. 0 betekent geen waarschuwing.
+Saved. The amounts stayed as they were: these two units can't be converted.	Opgeslagen. De hoeveelheden zijn gelijk gebleven: deze twee eenheden zijn niet om te rekenen.
+Vorrat: expiry and renewal dates	Vorrat: verval- en verlengdata
+Renew a document	Een document verlengen
+A medicine expires ({0})	Een medicijn verloopt ({0})
+Expires: {0} ({1})	Verloopt: {0} ({1})
+Renew a prescription	Een recept vernieuwen
+Subscribe to this address in your phone's calendar to see expiry dates, document renewals and prescription renewals there. It works with a password too, so keep the address to yourself.	Abonneer je op dit adres in de agenda van je telefoon om daar vervaldata en verlengingen van documenten en recepten te zien. Het werkt ook met een wachtwoord, dus houd het adres voor jezelf.
+Calendar address	Agenda-adres
+Medicines and documents appear without their names; each date links to its page in Vorrat.	Medicijnen en documenten verschijnen zonder naam; elke datum verwijst naar de pagina in Vorrat.
+Make a new address	Nieuw adres maken
+New calendar address made. Subscribe again with it.	Nieuw agenda-adres gemaakt. Abonneer je er opnieuw op.
+Already on the list	Staat al op de lijst
+{0} {1} missing now	nu ontbreekt {0} {1}
+Move to another place	Naar een andere plek verplaatsen
+To	Naar
+Grab bags are places too, so this also packs a bag.	Noodtassen zijn ook plekken, zo pak je ook een tas in.
+Move	Verplaatsen
+move	verplaatst
+Moved {0} to {1}	{0} verplaatst naar {1}
+choose a place	kies een plek
+you can move at most what the batch holds	je kunt hoogstens verplaatsen wat de partij bevat
+To pack something you already have, open it in the stock list and move it here.	Om iets in te pakken dat je al hebt, open je het in de voorraad en verplaats je het hierheen.
+The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	De tijden komen van de Britse Food Standards Agency: tot 4 uur voor een koelkast, tot 48 uur voor een volle vriezer en 24 voor een halfvolle, met de deuren dicht. Het Duitse consumentenadviescentrum noemt 4 tot 6 uur voor een koelkast en tot 48 uur voor een goed gevulde vriezer. Het zijn schattingen. Bij twijfel weggooien.
+Food Standards Agency	Food Standards Agency
+Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen
+pc	st.
+1 row	1 rij
+{0} rows	{0} rijen
+1 new item	1 nieuw artikel
+{0} new items	{0} nieuwe artikelen
+1 stock entry	1 voorraadregel
+{0} stock entries	{0} voorraadregels
+Imported {0}: {1}, {2}.	{0} geïmporteerd: {1}, {2}.
+Skipped {0} ({1}).	{0} overgeslagen ({1}).
+line {0}: {1}	regel {0}: {1}
+1 person	1 persoon
+{0} people	{0} personen
+1 pet	1 huisdier
+{0} pets	{0} huisdieren
+1 day	1 dag
+Your plan: {0} and {1}, {2}.	Je plan: {0} en {1}, {2}.
+Your plan: {0}, {1}.	Je plan: {0}, {1}.
+{0}, {1}.	{0}, {1}.
+Cash per adult, in small notes	Contant geld per volwassene, in kleine biljetten
+Cash per child, in small notes	Contant geld per kind, in kleine biljetten

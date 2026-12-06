@@ -80,11 +80,6 @@ History	Historique
 No history.	Aucun historique.
 Delete item and all its stock	Supprimer l'article et tout son stock
 Counted in	Compté en
-Alert below	Alerte sous
-0 = no alert	0 = pas d'alerte
-Content per piece	Contenu par pièce
-e.g. 400	p. ex. 400
-Content per piece lets the emergency plan count a 400 g can as 0.4 kg.	Avec le contenu par pièce, le plan d'urgence compte une boîte de 400 g comme 0,4 kg.
 Once opened, use within (days)	Une fois ouvert, consommer sous (jours)
 e.g. 4 for milk; empty keeps the printed date	p. ex. 4 pour le lait ; vide = date imprimée
 Usual location	Emplacement habituel
@@ -166,7 +161,6 @@ Set	Définissez
 (and optionally VORRAT_NTFY_URL for a self-hosted ntfy) to get a daily reminder on your phone.	(et éventuellement VORRAT_NTFY_URL pour un ntfy auto-hébergé) pour recevoir un rappel quotidien sur votre téléphone.
 Send a test push now	Envoyer une notification de test
 Calendar	Calendrier
-Subscribe to this address in your phone's calendar to see expiry and renewal dates there:	Abonnez-vous à cette adresse dans le calendrier de votre téléphone pour y voir les dates d'expiration et de renouvellement :
 Backup	Sauvegarde
 Every night at	Chaque nuit à
 Back up now	Sauvegarder maintenant
@@ -223,7 +217,6 @@ other	autre
 72 hours (EU)	72 heures (UE)
 1 week (Sweden, Switzerland)	1 semaine (Suède, Suisse)
 10 days (Germany, BBK)	10 jours (Allemagne, BBK)
-2 weeks	2 semaines
 Torch and spare batteries	Lampe de poche et piles de rechange
 Battery or wind-up radio	Radio à piles ou à manivelle
 First-aid kit	Trousse de premiers secours
@@ -313,7 +306,6 @@ Nothing stored in a fridge.	Rien dans un réfrigérateur.
 A full freezer keeps about 48 hours, a half-full one about 24, if the door stays shut.	Un congélateur plein tient environ 48 heures, à moitié plein environ 24, si la porte reste fermée.
 Nothing stored in a freezer.	Rien dans un congélateur.
 Then shelf-stable food you can eat without a stove, soonest first. Your emergency plan shows how long it lasts.	Ensuite, les aliments de longue conservation qui se mangent sans cuisson, ceux qui périment en premier d'abord. Votre plan d'urgence indique combien de temps ils durent.
-Times follow common food-safety guidance (USDA). When in doubt, throw it out.	Les durées suivent les recommandations courantes de sécurité alimentaire (USDA). Dans le doute, jetez.
 Locations count as fridge or freezer by their name.	Les emplacements comptent comme réfrigérateur ou congélateur selon leur nom.
 Demo: try anything. The data resets every night.	Démo : essayez tout. Les données sont réinitialisées chaque nuit.
 Not available in the demo	Indisponible dans la démo
@@ -491,7 +483,6 @@ Shown: {0}	Affichés : {0}
 Nothing matches.	Aucun résultat.
 Show everything	Tout afficher
 Needs attention	À traiter
-Nothing needs attention.	Rien à traiter pour le moment.
 Expires soon	Expire bientôt
 of {0} days	sur {0} jours
 Covered	Couvert
@@ -665,3 +656,95 @@ choose a country first	choisissez d'abord un pays
 the file is empty	le fichier est vide
 barcode is empty or too long	le code-barres est vide ou trop long
 a household can have at most 50 people and pets	un foyer peut compter au plus 50 personnes et animaux
+a medicine	un médicament
+a document	un document
+Nothing expires soon or runs low.	Rien n'expire bientôt ni ne s'épuise.
+Nothing in stock yet.	Rien en stock pour l'instant.
+Add what you have	Ajoutez ce que vous avez
+Welcome	Bienvenue
+Welcome to Vorrat	Bienvenue dans Vorrat
+Vorrat keeps track of what is in the house, warns you before things expire, and shows what is missing to get through a few days without shops, power or running water.	Vorrat suit ce qu'il y a à la maison, vous prévient avant que les produits n'expirent et montre ce qui manque pour tenir quelques jours sans magasins, électricité ni eau courante.
+Everything stays on this device. No account, no tracking.	Tout reste sur cet appareil. Pas de compte, pas de suivi.
+Step 1 of 2	Étape 1 sur 2
+Step 2 of 2	Étape 2 sur 2
+Who lives here	Qui vit ici
+Adults	Adultes
+Children	Enfants
+Dogs	Chiens
+Cats	Chats
+Other pets	Autres animaux
+Not listed, or choose later	Absent de la liste, ou choisir plus tard
+The country decides which official guide the plan follows. You can add names, ages and needs later on the household page.	Le pays détermine le guide officiel que suit le plan. Vous pourrez ajouter les noms, âges et besoins plus tard sur la page du foyer.
+Next	Suivant
+Skip and set up later	Passer et configurer plus tard
+How many days to plan for	Pour combien de jours prévoir
+The official guide for {0} recommends {1} days.	Le guide officiel pour {0} recommande {1} jours.
+The official guide for {0} gives no number of days.	Le guide officiel pour {0} ne donne pas de nombre de jours.
+Vorrat has not checked the guide for {0} yet, so it suggests no number of days.	Vorrat n'a pas encore vérifié le guide pour {0} et ne propose donc pas de nombre de jours.
+Public bodies in Europe recommend between 3 and 10 days.	Les autorités en Europe recommandent entre 3 et 10 jours.
+Other	Autre
+Also use the guide's amounts for drinking water and cash	Utiliser aussi les quantités du guide pour l'eau potable et l'argent liquide
+Finish	Terminer
+You are set up	Tout est prêt
+You can change this at any time on the plan page.	Vous pouvez le modifier à tout moment sur la page du plan.
+What to do next	Et maintenant
+Add what you already have	Ajoutez ce que vous avez déjà
+Scan a barcode or type the name. Start with water and food that keeps.	Scannez un code-barres ou saisissez le nom. Commencez par l'eau et les aliments qui se conservent.
+See what is missing	Voyez ce qui manque
+The plan compares your stock with what the guides recommend for your household.	Le plan compare votre stock à ce que les guides recommandent pour votre foyer.
+Open the plan	Ouvrir le plan
+Buy the rest over time	Achetez le reste peu à peu
+Put what is missing on the shopping list and tick it off in the shop.	Mettez ce qui manque sur la liste de courses et cochez-le au magasin.
+Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat vous prévient avant que les produits n'expirent, pour que le stock reste frais : utilisez d'abord le plus ancien et remplacez-le.
+Go to the start page	Aller à la page d'accueil
+each number must be 0 to 20	chaque nombre doit être entre 0 et 20
+the household needs at least one person	le foyer doit compter au moins une personne
+unknown country	pays inconnu
+Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Supprimer cet article ? Il disparaît du stock, du plan et de la liste de courses. Juste après, vous pouvez annuler.
+Yes, delete it	Oui, supprimer
+Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Minimum : sous ce seuil, Vorrat vous prévient et propose l'article pour la liste de courses. 0 signifie aucun avertissement.
+Saved. The amounts stayed as they were: these two units can't be converted.	Enregistré. Les quantités sont restées les mêmes : ces deux unités ne se convertissent pas.
+Vorrat: expiry and renewal dates	Vorrat : dates d'expiration et de renouvellement
+Renew a document	Renouveler un document
+A medicine expires ({0})	Un médicament expire ({0})
+Expires: {0} ({1})	Expire : {0} ({1})
+Renew a prescription	Renouveler une ordonnance
+Subscribe to this address in your phone's calendar to see expiry dates, document renewals and prescription renewals there. It works with a password too, so keep the address to yourself.	Abonnez-vous à cette adresse dans le calendrier de votre téléphone pour y voir les dates d'expiration et les renouvellements de documents et d'ordonnances. Elle fonctionne aussi avec un mot de passe, gardez donc l'adresse pour vous.
+Calendar address	Adresse du calendrier
+Medicines and documents appear without their names; each date links to its page in Vorrat.	Les médicaments et documents apparaissent sans leur nom ; chaque date renvoie à sa page dans Vorrat.
+Make a new address	Créer une nouvelle adresse
+New calendar address made. Subscribe again with it.	Nouvelle adresse de calendrier créée. Abonnez-vous à nouveau avec elle.
+Already on the list	Déjà sur la liste
+{0} {1} missing now	il manque {0} {1}
+Move to another place	Déplacer ailleurs
+To	Vers
+Grab bags are places too, so this also packs a bag.	Les sacs d'urgence sont aussi des emplacements : cela permet aussi de préparer un sac.
+Move	Déplacer
+move	déplacé
+Moved {0} to {1}	{0} déplacé vers {1}
+choose a place	choisissez un emplacement
+you can move at most what the batch holds	vous pouvez déplacer au plus ce que contient le lot
+To pack something you already have, open it in the stock list and move it here.	Pour emballer quelque chose que vous avez déjà, ouvrez-le dans le stock et déplacez-le ici.
+The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	Les durées viennent de la Food Standards Agency britannique : jusqu'à 4 heures pour un réfrigérateur, jusqu'à 48 heures pour un congélateur plein et 24 pour un congélateur à moitié plein, portes fermées. Le centre allemand de conseil aux consommateurs indique 4 à 6 heures pour un réfrigérateur et jusqu'à 48 heures pour un congélateur bien rempli. Ce sont des estimations. En cas de doute, jetez.
+Food Standards Agency	Food Standards Agency
+Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen
+pc	pce
+1 row	1 ligne
+{0} rows	{0} lignes
+1 new item	1 nouvel article
+{0} new items	{0} nouveaux articles
+1 stock entry	1 entrée de stock
+{0} stock entries	{0} entrées de stock
+Imported {0}: {1}, {2}.	{0} importée(s) : {1}, {2}.
+Skipped {0} ({1}).	{0} ignorée(s) ({1}).
+line {0}: {1}	ligne {0} : {1}
+1 person	1 personne
+{0} people	{0} personnes
+1 pet	1 animal
+{0} pets	{0} animaux
+1 day	1 jour
+Your plan: {0} and {1}, {2}.	Votre plan : {0} et {1}, {2}.
+Your plan: {0}, {1}.	Votre plan : {0}, {1}.
+{0}, {1}.	{0}, {1}.
+Cash per adult, in small notes	Espèces par adulte, en petites coupures
+Cash per child, in small notes	Espèces par enfant, en petites coupures

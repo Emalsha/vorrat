@@ -220,7 +220,7 @@ pub(super) async fn household_plan_print(State(s): St) -> Res<Html<String>> {
         msg: None,
         tab: "plan",
         undo: None,
-        today: crate::db::today().to_string(),
+        today: crate::web::view::hdate(Some(&crate::db::today().to_string())),
         parts: plan_parts(&s)?,
         people: members
             .iter()

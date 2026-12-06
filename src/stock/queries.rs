@@ -227,12 +227,12 @@ fn blank_to_none(s: Option<String>) -> Option<String> {
 const ITEM_SELECT: &str =
     "SELECT i.*, COALESCE(SUM(b.qty), 0.0) AS total, MIN(b.expires_on) AS next_expiry,
        COUNT(b.id) AS batch_count
-FROM items i LEFT JOIN batches b ON b.item_id = i.id";
+FROM live_items i LEFT JOIN batches b ON b.item_id = i.id";
 
 const BATCH_SELECT: &str = "SELECT b.*, i.name AS item_name, i.kind, i.unit, i.category, i.image,
        l.name AS location_name
-FROM batches b JOIN items i ON i.id = b.item_id
-LEFT JOIN locations l ON l.id = b.location_id";
+FROM batches b JOIN live_items i ON i.id = b.item_id
+LEFT JOIN live_locations l ON l.id = b.location_id";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Sort {
@@ -291,6 +291,14 @@ impl Store {
         if !UNITS.contains(&unit.as_str()) {
             bail!("unknown unit {unit:?}");
         }
+        if let Some(code) = f
+            .barcode
+            .as_deref()
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+        {
+            self.release_barcode(code)?;
+        }
         let c = self.c();
         c.execute(
             "INSERT INTO items (name, kind, barcode, brand, category, unit, size, size_unit, min_qty,
@@ -318,8 +326,28 @@ impl Store {
         Ok(c.last_insert_rowid())
     }
 
-    pub fn delete_item(&self, id: i64) -> Result<()> {
-        self.c().execute("DELETE FROM items WHERE id = ?1", [id])?;
+    /// Marks an item as deleted. Its stock, history, files and barcodes stay,
+    /// so the returned undo token can bring it back as it was.
+    pub fn delete_item(&self, id: i64) -> Result<String> {
+        let name: String = self.c().query_row(
+            "UPDATE items SET deleted_at = ?1 WHERE id = ?2 AND deleted_at IS NULL RETURNING name",
+            params![now(), id],
+            |r| r.get(0),
+        )?;
+        self.save_undo(serde_json::json!({ "item_id": id, "restore": true }), &name)
+    }
+
+    /// A barcode held only by a deleted item goes to whoever uses it next.
+    fn release_barcode(&self, code: &str) -> Result<()> {
+        let c = self.c();
+        c.execute(
+            "UPDATE items SET barcode = NULL WHERE barcode = ?1 AND deleted_at IS NOT NULL",
+            [code],
+        )?;
+        c.execute(
+            "DELETE FROM barcodes WHERE code = ?1 AND item_id IN (SELECT id FROM items WHERE deleted_at IS NOT NULL)",
+            [code],
+        )?;
         Ok(())
     }
 
@@ -408,7 +436,10 @@ impl Store {
     }
 
     /// Save the edit form. Rejects a barcode that belongs to another item.
-    pub fn update_item(&self, id: i64, f: NewItem) -> Result<()> {
+    /// A new unit of the same kind (kg to g) converts the stock, the minimum,
+    /// the history and the shopping list; returns false when the new unit
+    /// can't be converted, so the amounts stayed as they were.
+    pub fn update_item(&self, id: i64, f: NewItem) -> Result<bool> {
         let name = f.name.trim();
         if name.is_empty() {
             bail!("name is required");
@@ -425,8 +456,17 @@ impl Store {
                     bail!("barcode already belongs to {}", other.name);
                 }
             }
+            self.release_barcode(code)?;
         }
-        self.c().execute(
+        let (old, amounts): (String, bool) = self.c().query_row(
+            "SELECT unit, min_qty > 0 OR EXISTS(SELECT 1 FROM batches WHERE item_id = ?1) FROM items WHERE id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        let factor = crate::stock::rules::unit_factor(&old, &unit);
+        let mut c = self.c();
+        let tx = c.transaction()?;
+        tx.execute(
             "UPDATE items SET name = ?1, kind = ?2, barcode = ?3, brand = ?4, category = ?5, unit = ?6, size = ?7,
                     size_unit = ?8, min_qty = ?9, default_location_id = ?10, notes = ?11, open_days = ?12,
                     no_cook = ?13
@@ -437,7 +477,28 @@ impl Store {
                 blank_to_none(f.notes), f.open_days.filter(|d| *d > 0), f.no_cook, id
             ],
         )?;
-        self.log(Some(id), "edit", None, None, None, None)
+        if let Some(k) = factor.filter(|k| *k != 1.0) {
+            tx.execute(
+                "UPDATE batches SET qty = qty * ?1 WHERE item_id = ?2",
+                params![k, id],
+            )?;
+            tx.execute(
+                "UPDATE items SET min_qty = min_qty * ?1 WHERE id = ?2",
+                params![k, id],
+            )?;
+            tx.execute(
+                "UPDATE events SET qty = qty * ?1 WHERE item_id = ?2 AND qty IS NOT NULL",
+                params![k, id],
+            )?;
+            tx.execute(
+                "UPDATE shopping SET qty = qty * ?1 WHERE item_id = ?2 AND qty IS NOT NULL",
+                params![k, id],
+            )?;
+        }
+        tx.commit()?;
+        drop(c);
+        self.log(Some(id), "edit", None, None, None, None)?;
+        Ok(factor.is_some() || !amounts)
     }
 
     pub fn set_image(&self, id: i64, image: Option<&str>) -> Result<()> {
@@ -458,6 +519,7 @@ impl Store {
         if let Some(other) = self.item_by_barcode(code)? {
             bail!("barcode already belongs to {}", other.name);
         }
+        self.release_barcode(code)?;
         self.c().execute(
             "INSERT INTO barcodes (code, item_id) VALUES (?1, ?2)",
             params![code, item_id],
@@ -660,6 +722,57 @@ impl Store {
             .optional()?)
     }
 
+    /// Moves `qty` of a batch to another place. Moving part of it splits the
+    /// batch: both keep the dates, and the price is shared by quantity.
+    /// Returns the item's id.
+    pub fn move_batch(&self, batch_id: i64, location_id: i64, qty: f64) -> Result<i64> {
+        let mut c = self.c();
+        let tx = c.transaction()?;
+        let place: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM live_locations WHERE id = ?1)",
+            [location_id],
+            |r| r.get(0),
+        )?;
+        if !place {
+            bail!("choose a place");
+        }
+        let (item_id, have, price): (i64, f64, Option<f64>) = tx
+            .query_row(
+                "SELECT item_id, qty, price FROM batches WHERE id = ?1",
+                [batch_id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?
+            .ok_or_else(|| anyhow::anyhow!("no such batch"))?;
+        if !(qty.is_finite() && qty > 0.0) {
+            bail!("quantity must be positive");
+        }
+        if qty > have + 1e-9 {
+            bail!("you can move at most what the batch holds");
+        }
+        if qty >= have - 1e-9 {
+            tx.execute(
+                "UPDATE batches SET location_id = ?1 WHERE id = ?2",
+                params![location_id, batch_id],
+            )?;
+        } else {
+            let share = price.map(|p| p * qty / have);
+            tx.execute(
+                "UPDATE batches SET qty = qty - ?1, price = price - ?2 WHERE id = ?3",
+                params![qty, share, batch_id],
+            )?;
+            tx.execute(
+                "INSERT INTO batches (item_id, location_id, qty, expires_on, added_on, opened_on, price, note)
+                 SELECT item_id, ?1, ?2, expires_on, added_on, opened_on, ?3, note FROM batches WHERE id = ?4",
+                params![location_id, qty, share, batch_id],
+            )?;
+        }
+        tx.commit()?;
+        drop(c);
+        self.log(Some(item_id), "move", Some(qty), None, None, None)?;
+        Ok(item_id)
+    }
+
     /// Mark a batch opened. If the item says "use within N days once opened",
     /// the date moves up to today + N (never later than the printed date), and
     /// its reminders restart. Returns the new date if it changed.
@@ -751,6 +864,19 @@ impl Store {
         Ok(token)
     }
 
+    /// The page an undoable action was done on, if it said.
+    pub fn undo_back(&self, token: &str) -> Result<Option<String>> {
+        let payload: Option<String> = self
+            .r()
+            .query_row("SELECT payload FROM undo WHERE token = ?1", [token], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        Ok(payload
+            .and_then(|p| serde_json::from_str::<serde_json::Value>(&p).ok())
+            .and_then(|v| v["back"].as_str().map(str::to_string)))
+    }
+
     /// Put the item's stock back as it was. Refuses if the item changed since.
     pub fn undo(&self, token: &str) -> Result<(Option<i64>, String)> {
         let row: Option<(String, String)> = self
@@ -766,6 +892,12 @@ impl Store {
         };
         let cp: serde_json::Value = serde_json::from_str(&payload)?;
         let iid = cp["item_id"].as_i64().unwrap_or(0);
+        if cp["restore"].as_bool() == Some(true) {
+            let c = self.c();
+            c.execute("UPDATE items SET deleted_at = NULL WHERE id = ?1", [iid])?;
+            c.execute("DELETE FROM undo WHERE token = ?1", [token])?;
+            return Ok((Some(iid), format!("Undone: {label}")));
+        }
         let mut c = self.c();
         let latest: i64 = c.query_row(
             "SELECT COALESCE(MAX(id), 0) FROM events WHERE item_id = ?1",
@@ -773,7 +905,7 @@ impl Store {
             |r| r.get(0),
         )?;
         let exists: bool = c.query_row(
-            "SELECT EXISTS(SELECT 1 FROM items WHERE id = ?1)",
+            "SELECT EXISTS(SELECT 1 FROM live_items WHERE id = ?1)",
             [iid],
             |r| r.get(0),
         )?;
@@ -829,7 +961,7 @@ impl Store {
 
     pub fn attachments(&self, item_id: i64) -> Result<Vec<Attachment>> {
         let c = self.r();
-        let mut st = c.prepare_cached("SELECT id, item_id, filename, stored, mime, size FROM attachments WHERE item_id = ?1 ORDER BY added_on, id")?;
+        let mut st = c.prepare_cached("SELECT id, item_id, filename, stored, mime, size FROM live_attachments WHERE item_id = ?1 ORDER BY added_on, id")?;
         let v = st
             .query_map([item_id], Attachment::from_row)?
             .collect::<rusqlite::Result<_>>()?;
@@ -840,31 +972,20 @@ impl Store {
         Ok(self
             .c()
             .query_row(
-                "SELECT id, item_id, filename, stored, mime, size FROM attachments WHERE id = ?1",
+                "SELECT id, item_id, filename, stored, mime, size FROM live_attachments WHERE id = ?1",
                 [id],
                 Attachment::from_row,
             )
             .optional()?)
     }
 
+    /// Marks an attachment as deleted; the file stays on the data volume.
     pub fn delete_attachment(&self, id: i64) -> Result<()> {
-        self.c()
-            .execute("DELETE FROM attachments WHERE id = ?1", [id])?;
+        self.c().execute(
+            "UPDATE attachments SET deleted_at = ?1 WHERE id = ?2",
+            params![now(), id],
+        )?;
         Ok(())
-    }
-
-    /// Stored file names that belong to an item (attachments + picture), so
-    /// deleting the item can delete the files too.
-    pub fn item_files(&self, item_id: i64) -> Result<Vec<String>> {
-        let mut v: Vec<String> = self
-            .attachments(item_id)?
-            .into_iter()
-            .map(|a| a.stored)
-            .collect();
-        if let Some(img) = self.item(item_id)?.and_then(|i| i.image) {
-            v.push(img);
-        }
-        Ok(v)
     }
 
     /// Batches with an expiry date, for the calendar feed.
@@ -921,7 +1042,7 @@ impl Store {
 
     pub fn recent(&self, limit: i64) -> Result<Vec<Event>> {
         self.events(
-            "SELECT e.*, i.name AS item_name FROM events e JOIN items i ON i.id = e.item_id
+            "SELECT e.*, i.name AS item_name FROM events e JOIN live_items i ON i.id = e.item_id
              WHERE e.action IN ('add', 'use', 'waste') ORDER BY e.ts DESC, e.id DESC LIMIT ?1",
             [limit],
         )

@@ -25,6 +25,7 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/items/{id}/delete", post(pages::delete_item))
         .route("/batches/{id}/delete", post(pages::delete_batch))
         .route("/batches/{id}/open", post(pages::open_batch))
+        .route("/batches/{id}/move", post(pages::move_batch))
         .route("/undo/{token}", post(pages::undo))
         .route(
             "/items/{id}/edit",

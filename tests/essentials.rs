@@ -96,20 +96,19 @@ fn medicine_reminders_once_until_restocked() {
     let dg = digest::build_digest(&s, today(), &RemindDays::default()).unwrap();
     assert_eq!(dg.medicine.len(), 1);
     assert_eq!(dg.renew.len(), 1);
-    assert_eq!(dg.medicine[0].who.as_deref(), Some("Adult 1"));
+    assert_eq!(dg.medicine[0].item_id, id);
     assert!(
         dg.title().contains("1 medicine running out"),
         "{}",
         dg.title()
     );
     assert!(
-        dg.body().contains("Insulin (Adult 1, 5 days left)"),
+        dg.body().contains("Medicine running out: 5 days left"),
         "{}",
         dg.body()
     );
-    assert!(dg
-        .body()
-        .contains("Prescription to renew: Insulin (Adult 1, in 10d)"));
+    assert!(dg.body().contains("Prescription to renew: in 10d"));
+    assert!(!dg.body().contains("Insulin") && !dg.body().contains("Adult"));
     digest::commit_digest(&s, &dg).unwrap();
     assert!(digest::build_digest(&s, today(), &RemindDays::default())
         .unwrap()
@@ -216,7 +215,7 @@ fn export_marks_health_data_private() {
     let s = store();
     let plain = vorrat::transfer::export_json(&s, "now").unwrap();
     assert!(plain.get("private").is_none());
-    assert_eq!(plain["schema"], 5);
+    assert_eq!(plain["schema"], 6);
     s.add_medicine("Drops", "ml", None, "drops", "", 1.0, None)
         .unwrap();
     let doc = vorrat::transfer::export_json(&s, "now").unwrap();

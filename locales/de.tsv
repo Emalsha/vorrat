@@ -80,11 +80,6 @@ History	Verlauf
 No history.	Kein Verlauf.
 Delete item and all its stock	Artikel und gesamten Bestand löschen
 Counted in	Gezählt in
-Alert below	Warnen unter
-0 = no alert	0 = keine Warnung
-Content per piece	Inhalt pro Stück
-e.g. 400	z. B. 400
-Content per piece lets the emergency plan count a 400 g can as 0.4 kg.	Mit dem Inhalt pro Stück zählt der Notfallplan eine 400-g-Dose als 0,4 kg.
 Once opened, use within (days)	Nach dem Öffnen verbrauchen innerhalb (Tage)
 e.g. 4 for milk; empty keeps the printed date	z. B. 4 für Milch; leer = aufgedrucktes Datum
 Usual location	Üblicher Lagerort
@@ -166,7 +161,6 @@ Set	Setze
 (and optionally VORRAT_NTFY_URL for a self-hosted ntfy) to get a daily reminder on your phone.	(und optional VORRAT_NTFY_URL für ein eigenes ntfy), um täglich eine Erinnerung aufs Handy zu bekommen.
 Send a test push now	Jetzt Test-Push senden
 Calendar	Kalender
-Subscribe to this address in your phone's calendar to see expiry and renewal dates there:	Abonniere diese Adresse im Kalender deines Handys, um Ablauf- und Verlängerungsdaten dort zu sehen:
 Backup	Sicherung
 Every night at	Jede Nacht um
 Back up now	Jetzt sichern
@@ -223,7 +217,6 @@ other	Sonstiges
 72 hours (EU)	72 Stunden (EU)
 1 week (Sweden, Switzerland)	1 Woche (Schweden, Schweiz)
 10 days (Germany, BBK)	10 Tage (Deutschland, BBK)
-2 weeks	2 Wochen
 Torch and spare batteries	Taschenlampe und Ersatzbatterien
 Battery or wind-up radio	Batterie- oder Kurbelradio
 First-aid kit	Verbandkasten
@@ -313,7 +306,6 @@ Nothing stored in a fridge.	Nichts im Kühlschrank gelagert.
 A full freezer keeps about 48 hours, a half-full one about 24, if the door stays shut.	Ein voller Gefrierschrank hält etwa 48 Stunden, ein halb voller etwa 24, wenn die Tür zu bleibt.
 Nothing stored in a freezer.	Nichts im Gefrierschrank gelagert.
 Then shelf-stable food you can eat without a stove, soonest first. Your emergency plan shows how long it lasts.	Danach haltbare Lebensmittel, die man ohne Herd essen kann, die zuerst ablaufenden zuerst. Wie lange sie reichen, zeigt dein Notfallplan.
-Times follow common food-safety guidance (USDA). When in doubt, throw it out.	Die Zeiten folgen gängigen Lebensmittel-Sicherheitsregeln (USDA). Im Zweifel wegwerfen.
 Locations count as fridge or freezer by their name.	Lagerorte zählen über ihren Namen als Kühl- oder Gefrierschrank.
 Demo: try anything. The data resets every night.	Demo: Probier alles aus. Die Daten werden jede Nacht zurückgesetzt.
 Not available in the demo	In der Demo nicht verfügbar
@@ -491,7 +483,6 @@ Shown: {0}	Angezeigt: {0}
 Nothing matches.	Nichts gefunden.
 Show everything	Alles anzeigen
 Needs attention	Zu erledigen
-Nothing needs attention.	Gerade ist nichts zu erledigen.
 Expires soon	Läuft bald ab
 of {0} days	von {0} Tagen
 Covered	Abgedeckt
@@ -665,3 +656,95 @@ choose a country first	bitte zuerst ein Land wählen
 the file is empty	die Datei ist leer
 barcode is empty or too long	der Barcode ist leer oder zu lang
 a household can have at most 50 people and pets	ein Haushalt kann höchstens 50 Personen und Tiere haben
+a medicine	ein Medikament
+a document	ein Dokument
+Nothing expires soon or runs low.	Nichts läuft bald ab oder wird knapp.
+Nothing in stock yet.	Noch nichts im Vorrat.
+Add what you have	Trag ein, was du hast
+Welcome	Willkommen
+Welcome to Vorrat	Willkommen bei Vorrat
+Vorrat keeps track of what is in the house, warns you before things expire, and shows what is missing to get through a few days without shops, power or running water.	Vorrat behält im Blick, was im Haus ist, warnt dich, bevor etwas abläuft, und zeigt, was fehlt, um ein paar Tage ohne Geschäfte, Strom oder fließendes Wasser auszukommen.
+Everything stays on this device. No account, no tracking.	Alles bleibt auf diesem Gerät. Kein Konto, kein Tracking.
+Step 1 of 2	Schritt 1 von 2
+Step 2 of 2	Schritt 2 von 2
+Who lives here	Wer hier wohnt
+Adults	Erwachsene
+Children	Kinder
+Dogs	Hunde
+Cats	Katzen
+Other pets	Andere Haustiere
+Not listed, or choose later	Nicht dabei oder später wählen
+The country decides which official guide the plan follows. You can add names, ages and needs later on the household page.	Das Land bestimmt, welchem offiziellen Ratgeber der Plan folgt. Namen, Alter und Bedürfnisse kannst du später auf der Haushaltsseite eintragen.
+Next	Weiter
+Skip and set up later	Überspringen und später einrichten
+How many days to plan for	Für wie viele Tage du planst
+The official guide for {0} recommends {1} days.	Der offizielle Ratgeber für {0} empfiehlt {1} Tage.
+The official guide for {0} gives no number of days.	Der offizielle Ratgeber für {0} nennt keine Zahl von Tagen.
+Vorrat has not checked the guide for {0} yet, so it suggests no number of days.	Vorrat hat den Ratgeber für {0} noch nicht geprüft und schlägt deshalb keine Zahl von Tagen vor.
+Public bodies in Europe recommend between 3 and 10 days.	Behörden in Europa empfehlen zwischen 3 und 10 Tagen.
+Other	Andere
+Also use the guide's amounts for drinking water and cash	Auch die Mengen des Ratgebers für Trinkwasser und Bargeld übernehmen
+Finish	Fertig
+You are set up	Alles eingerichtet
+You can change this at any time on the plan page.	Du kannst das jederzeit auf der Planseite ändern.
+What to do next	Wie es weitergeht
+Add what you already have	Trag ein, was du schon hast
+Scan a barcode or type the name. Start with water and food that keeps.	Scanne einen Barcode oder tippe den Namen ein. Fang mit Wasser und haltbaren Lebensmitteln an.
+See what is missing	Sieh nach, was fehlt
+The plan compares your stock with what the guides recommend for your household.	Der Plan vergleicht deinen Vorrat mit dem, was die Ratgeber für deinen Haushalt empfehlen.
+Open the plan	Plan öffnen
+Buy the rest over time	Den Rest nach und nach kaufen
+Put what is missing on the shopping list and tick it off in the shop.	Setz, was fehlt, auf die Einkaufsliste und hak es im Laden ab.
+Vorrat warns you before things expire, so the stock stays fresh: use the oldest first and replace it.	Vorrat warnt dich, bevor etwas abläuft, damit der Vorrat frisch bleibt: das Älteste zuerst verbrauchen und ersetzen.
+Go to the start page	Zur Startseite
+each number must be 0 to 20	jede Zahl muss zwischen 0 und 20 liegen
+the household needs at least one person	der Haushalt braucht mindestens eine Person
+unknown country	unbekanntes Land
+Delete this item? It disappears from the stock list, the plan and the shopping list. Right after, you can undo it.	Diesen Artikel löschen? Er verschwindet aus dem Bestand, dem Plan und der Einkaufsliste. Direkt danach kannst du es rückgängig machen.
+Yes, delete it	Ja, löschen
+Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Mindestmenge: Fällt der Bestand darunter, warnt Vorrat und schlägt den Artikel für die Einkaufsliste vor. 0 heißt keine Warnung.
+Saved. The amounts stayed as they were: these two units can't be converted.	Gespeichert. Die Mengen sind gleich geblieben: Diese beiden Einheiten lassen sich nicht umrechnen.
+Vorrat: expiry and renewal dates	Vorrat: Ablauf- und Verlängerungstermine
+Renew a document	Ein Dokument verlängern
+A medicine expires ({0})	Ein Medikament läuft ab ({0})
+Expires: {0} ({1})	Läuft ab: {0} ({1})
+Renew a prescription	Ein Rezept erneuern
+Subscribe to this address in your phone's calendar to see expiry dates, document renewals and prescription renewals there. It works with a password too, so keep the address to yourself.	Abonniere diese Adresse im Kalender deines Telefons, um dort Ablaufdaten, Dokument- und Rezeptverlängerungen zu sehen. Sie funktioniert auch mit Passwort, also behalte die Adresse für dich.
+Calendar address	Kalenderadresse
+Medicines and documents appear without their names; each date links to its page in Vorrat.	Medikamente und Dokumente erscheinen ohne Namen; jeder Termin verweist auf seine Seite in Vorrat.
+Make a new address	Neue Adresse erzeugen
+New calendar address made. Subscribe again with it.	Neue Kalenderadresse erzeugt. Abonniere sie erneut.
+Already on the list	Steht schon auf der Liste
+{0} {1} missing now	jetzt fehlen {0} {1}
+Move to another place	An einen anderen Ort bringen
+To	Nach
+Grab bags are places too, so this also packs a bag.	Notfallrucksäcke sind auch Orte, so packst du auch einen Rucksack.
+Move	Verschieben
+move	verschoben
+Moved {0} to {1}	{0} nach {1} gebracht
+choose a place	bitte einen Ort wählen
+you can move at most what the batch holds	du kannst höchstens so viel verschieben, wie die Charge enthält
+To pack something you already have, open it in the stock list and move it here.	Um etwas einzupacken, das du schon hast, öffne es im Bestand und bring es hierher.
+The times come from the UK Food Standards Agency: up to 4 hours for a fridge, up to 48 hours for a full freezer and 24 for a half-full one, with the doors shut. The German consumer advice centre gives 4 to 6 hours for a fridge and up to 48 hours for a well-filled freezer. They are estimates. When in doubt, throw it out.	Die Zeiten stammen von der britischen Food Standards Agency: bis zu 4 Stunden für den Kühlschrank, bis zu 48 Stunden für einen vollen und 24 für einen halb vollen Gefrierschrank, bei geschlossener Tür. Die Verbraucherzentrale nennt 4 bis 6 Stunden für den Kühlschrank und bis zu 48 Stunden für einen gut gefüllten Gefrierschrank. Es sind Schätzungen. Im Zweifel wegwerfen.
+Food Standards Agency	Food Standards Agency
+Verbraucherzentrale Niedersachsen	Verbraucherzentrale Niedersachsen
+pc	Stk.
+1 row	1 Zeile
+{0} rows	{0} Zeilen
+1 new item	1 neuer Artikel
+{0} new items	{0} neue Artikel
+1 stock entry	1 Bestandseintrag
+{0} stock entries	{0} Bestandseinträge
+Imported {0}: {1}, {2}.	{0} importiert: {1}, {2}.
+Skipped {0} ({1}).	{0} übersprungen ({1}).
+line {0}: {1}	Zeile {0}: {1}
+1 person	1 Person
+{0} people	{0} Personen
+1 pet	1 Haustier
+{0} pets	{0} Haustiere
+1 day	1 Tag
+Your plan: {0} and {1}, {2}.	Dein Plan: {0} und {1}, {2}.
+Your plan: {0}, {1}.	Dein Plan: {0}, {1}.
+{0}, {1}.	{0}, {1}.
+Cash per adult, in small notes	Bargeld pro Erwachsenem, in kleinen Scheinen
+Cash per child, in small notes	Bargeld pro Kind, in kleinen Scheinen

@@ -57,7 +57,7 @@ offline behaviour are rules below, not nice-to-haves.
 | `src/demo.rs` | Sample household for `VORRAT_DEMO` |
 | `templates/` | Askama HTML templates, compiled into the binary: one folder per feature, shared layout and partials at the top |
 | `static/` | CSS, scanner script, service worker, icons (compiled in) |
-| `tests/` | Integration tests; `tests/fixtures/schema-v2.db` is a schema v2 database with synthetic data (tests the upgrade to v4) |
+| `tests/` | Integration tests; `tests/fixtures/schema-v2.db` is a schema v2 database with synthetic data (tests the upgrade to the current version) |
 
 A new feature is a new folder like the others; `docs/ARCHITECTURE.md` has the
 layout and its rules, and `cargo test --test layout` checks them.
@@ -66,7 +66,7 @@ layout and its rules, and `cargo test --test layout` checks them.
 
 Each of these has a reason; a change that breaks one needs Emalsha's decision first.
 
-1. **The database format stays compatible (schema v4).** Existing households'
+1. **The database format stays compatible (schema v6).** Existing households'
    databases must open unchanged. Never
    change existing tables or columns. New indexes use `CREATE INDEX IF NOT
    EXISTS` outside the version chain. A new table needs a new schema version
@@ -114,6 +114,14 @@ Each of these has a reason; a change that breaks one needs Emalsha's decision fi
     function or rule it explains. If code needs a comment in its middle to be
     understood, rename or split it instead. `cargo test --test style` checks
     this.
+14. **Nothing sensitive leaves the device.** Push messages, the digest, logs,
+    error messages and anything else sent to a server Vorrat doesn't run on
+    never carry medicine names, doses, health needs, people's or pets' names,
+    document names, or secrets such as the ntfy topic. Count or describe
+    instead ("a medicine", "2 medicines running out") and let the person open
+    Vorrat for the details. The digest preview in the API follows the same
+    rule, because it is what the push sends. `cargo test --test jobs` checks
+    the push.
 
 ## Check your work
 

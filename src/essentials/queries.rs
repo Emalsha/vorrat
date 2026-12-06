@@ -59,7 +59,7 @@ impl Store {
         let c = self.r();
         let mut st = c.prepare(
             "SELECT d.item_id, d.member_id, d.form, d.strength, d.per_day, d.renew_on
-             FROM doses d JOIN items i ON i.id = d.item_id ORDER BY i.name COLLATE NOCASE",
+             FROM doses d JOIN live_items i ON i.id = d.item_id ORDER BY i.name COLLATE NOCASE",
         )?;
         let rows = st.query_map([], Dose::from_row)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -163,7 +163,7 @@ impl Store {
         }
         if let Some(m) = member_id {
             let known: bool = self.r().query_row(
-                "SELECT EXISTS(SELECT 1 FROM members WHERE id = ?1)",
+                "SELECT EXISTS(SELECT 1 FROM live_members WHERE id = ?1)",
                 [m],
                 |r| r.get(0),
             )?;

@@ -1599,6 +1599,7 @@ dependencies = [
  "http-body-util",
  "regex",
  "reqwest",
+ "ring",
  "rusqlite",
  "serde",
  "serde_json",
