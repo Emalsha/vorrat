@@ -733,57 +733,81 @@ pub(super) async fn delete_batch(
 }
 
 /// Expiry and renewal dates as an iCal feed, for the phone's calendar.
-pub(super) async fn calendar(State(s): St) -> Res<Response> {
+/// The expiry and renewal dates as an iCalendar feed. A calendar service
+/// fetches it, so medicines and documents are not named (AGENTS.md rule 14);
+/// each event links to its page in Vorrat instead.
+pub(super) async fn calendar(State(s): St, headers: axum::http::HeaderMap) -> Res<Response> {
     let esc = |t: &str| {
         t.replace('\\', "\\\\")
             .replace(';', "\\;")
             .replace(',', "\\,")
             .replace('\n', "\\n")
     };
+    let base = crate::web::view::base_url(&s.cfg.public_url, &headers);
     let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%SZ");
     let mut out = vec![
         "BEGIN:VCALENDAR".to_string(),
         "VERSION:2.0".into(),
         "PRODID:-//Vorrat//Vorrat//EN".into(),
-        "X-WR-CALNAME:Vorrat expiry dates".into(),
+        format!(
+            "X-WR-CALNAME:{}",
+            esc(&tr("Vorrat: expiry and renewal dates"))
+        ),
         "CALSCALE:GREGORIAN".into(),
     ];
-    for b in s.store.dated_batches()? {
-        let Some(d) = b
-            .expires_on
-            .as_deref()
-            .and_then(|e| NaiveDate::parse_from_str(e, "%Y-%m-%d").ok())
-        else {
-            continue;
+    let mut event = |uid: String, day: NaiveDate, summary: String, item_id: i64, place: &str| {
+        let link = format!("{base}/items/{item_id}");
+        let description = if place.is_empty() {
+            link.clone()
+        } else {
+            format!("{place}\n{link}")
         };
-        let mut summary = format!(
-            "{}: {}",
-            if b.kind == "document" {
-                "Renew"
-            } else {
-                "Expires"
-            },
-            b.item_name
-        );
-        if b.kind != "document" {
-            summary += &format!(" ({} {})", fmt_qty(b.qty), b.unit);
-        }
         out.extend([
             "BEGIN:VEVENT".to_string(),
-            format!("UID:vorrat-batch-{}@vorrat", b.id),
+            format!("UID:{uid}@vorrat"),
             format!("DTSTAMP:{stamp}"),
-            format!("DTSTART;VALUE=DATE:{}", d.format("%Y%m%d")),
+            format!("DTSTART;VALUE=DATE:{}", day.format("%Y%m%d")),
             format!(
                 "DTEND;VALUE=DATE:{}",
-                d.succ_opt().unwrap_or(d).format("%Y%m%d")
+                day.succ_opt().unwrap_or(day).format("%Y%m%d")
             ),
             format!("SUMMARY:{}", esc(&summary)),
-            format!(
-                "DESCRIPTION:{}",
-                esc(b.location_name.as_deref().unwrap_or(""))
-            ),
+            format!("DESCRIPTION:{}", esc(&description)),
+            format!("URL:{link}"),
             "END:VEVENT".into(),
         ]);
+    };
+    let date = |d: Option<&str>| d.and_then(|e| NaiveDate::parse_from_str(e, "%Y-%m-%d").ok());
+    for b in s.store.dated_batches()? {
+        let Some(d) = date(b.expires_on.as_deref()) else {
+            continue;
+        };
+        let qty = format!("{} {}", fmt_qty(b.qty), tr(&b.unit));
+        let summary = if b.kind == "document" {
+            tr("Renew a document")
+        } else if b.category.as_deref() == Some("medicine") {
+            trf("A medicine expires ({0})", &[&qty])
+        } else {
+            trf("Expires: {0} ({1})", &[&b.item_name, &qty])
+        };
+        event(
+            format!("vorrat-batch-{}", b.id),
+            d,
+            summary,
+            b.item_id,
+            b.location_name.as_deref().unwrap_or(""),
+        );
+    }
+    for dose in s.store.doses()? {
+        if let Some(d) = date(dose.renew_on.as_deref()) {
+            event(
+                format!("vorrat-renew-{}", dose.item_id),
+                d,
+                tr("Renew a prescription"),
+                dose.item_id,
+                "",
+            );
+        }
     }
     out.push("END:VCALENDAR".into());
     Ok((

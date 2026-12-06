@@ -161,7 +161,6 @@ Set	Setze
 (and optionally VORRAT_NTFY_URL for a self-hosted ntfy) to get a daily reminder on your phone.	(und optional VORRAT_NTFY_URL für ein eigenes ntfy), um täglich eine Erinnerung aufs Handy zu bekommen.
 Send a test push now	Jetzt Test-Push senden
 Calendar	Kalender
-Subscribe to this address in your phone's calendar to see expiry and renewal dates there:	Abonniere diese Adresse im Kalender deines Handys, um Ablauf- und Verlängerungsdaten dort zu sehen:
 Backup	Sicherung
 Every night at	Jede Nacht um
 Back up now	Jetzt sichern
@@ -708,3 +707,13 @@ Delete this item? It disappears from the stock list, the plan and the shopping l
 Yes, delete it	Ja, löschen
 Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Mindestmenge: Fällt der Bestand darunter, warnt Vorrat und schlägt den Artikel für die Einkaufsliste vor. 0 heißt keine Warnung.
 Saved. The amounts stayed as they were: these two units can't be converted.	Gespeichert. Die Mengen sind gleich geblieben: Diese beiden Einheiten lassen sich nicht umrechnen.
+Vorrat: expiry and renewal dates	Vorrat: Ablauf- und Verlängerungstermine
+Renew a document	Ein Dokument verlängern
+A medicine expires ({0})	Ein Medikament läuft ab ({0})
+Expires: {0} ({1})	Läuft ab: {0} ({1})
+Renew a prescription	Ein Rezept erneuern
+Subscribe to this address in your phone's calendar to see expiry dates, document renewals and prescription renewals there. It works with a password too, so keep the address to yourself.	Abonniere diese Adresse im Kalender deines Telefons, um dort Ablaufdaten, Dokument- und Rezeptverlängerungen zu sehen. Sie funktioniert auch mit Passwort, also behalte die Adresse für dich.
+Calendar address	Kalenderadresse
+Medicines and documents appear without their names; each date links to its page in Vorrat.	Medikamente und Dokumente erscheinen ohne Namen; jeder Termin verweist auf seine Seite in Vorrat.
+Make a new address	Neue Adresse erzeugen
+New calendar address made. Subscribe again with it.	Neue Kalenderadresse erzeugt. Abonniere sie erneut.

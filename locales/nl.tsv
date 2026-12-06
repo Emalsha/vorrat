@@ -161,7 +161,6 @@ Set	Stel
 (and optionally VORRAT_NTFY_URL for a self-hosted ntfy) to get a daily reminder on your phone.	in (en eventueel VORRAT_NTFY_URL voor een eigen ntfy) om dagelijks een herinnering op je telefoon te krijgen.
 Send a test push now	Nu een testbericht sturen
 Calendar	Agenda
-Subscribe to this address in your phone's calendar to see expiry and renewal dates there:	Abonneer je op dit adres in de agenda van je telefoon om vervaldata en verlengingen daar te zien:
 Backup	Back-up
 Every night at	Elke nacht om
 Back up now	Nu back-up maken
@@ -708,3 +707,13 @@ Delete this item? It disappears from the stock list, the plan and the shopping l
 Yes, delete it	Ja, verwijderen
 Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Minimum: zakt de voorraad hieronder, dan waarschuwt Vorrat en stelt het artikel voor het boodschappenlijstje voor. 0 betekent geen waarschuwing.
 Saved. The amounts stayed as they were: these two units can't be converted.	Opgeslagen. De hoeveelheden zijn gelijk gebleven: deze twee eenheden zijn niet om te rekenen.
+Vorrat: expiry and renewal dates	Vorrat: verval- en verlengdata
+Renew a document	Een document verlengen
+A medicine expires ({0})	Een medicijn verloopt ({0})
+Expires: {0} ({1})	Verloopt: {0} ({1})
+Renew a prescription	Een recept vernieuwen
+Subscribe to this address in your phone's calendar to see expiry dates, document renewals and prescription renewals there. It works with a password too, so keep the address to yourself.	Abonneer je op dit adres in de agenda van je telefoon om daar vervaldata en verlengingen van documenten en recepten te zien. Het werkt ook met een wachtwoord, dus houd het adres voor jezelf.
+Calendar address	Agenda-adres
+Medicines and documents appear without their names; each date links to its page in Vorrat.	Medicijnen en documenten verschijnen zonder naam; elke datum verwijst naar de pagina in Vorrat.
+Make a new address	Nieuw adres maken
+New calendar address made. Subscribe again with it.	Nieuw agenda-adres gemaakt. Abonneer je er opnieuw op.

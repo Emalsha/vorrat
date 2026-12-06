@@ -24,7 +24,12 @@
   </div>
 
   <h2>{{ "Calendar"|t }}</h2>
-  <div class="card pad"><p class="m0">{{ "Subscribe to this address in your phone's calendar to see expiry and renewal dates there:"|t }} <a href="/calendar.ics">/calendar.ics</a></p></div>
+  <div class="card pad stack">
+    <p class="m0">{{ "Subscribe to this address in your phone's calendar to see expiry dates, document renewals and prescription renewals there. It works with a password too, so keep the address to yourself."|t }}</p>
+    <label>{{ "Calendar address"|t }} <input readonly value="{{ calendar_url }}"></label>
+    <p class="muted small m0">{{ "Medicines and documents appear without their names; each date links to its page in Vorrat."|t }}</p>
+    <form method="post" action="/settings/calendar-key"><button class="btn small">{{ "Make a new address"|t }}</button></form>
+  </div>
 
   <h2>{{ "Backup"|t }}</h2>
   <div class="card pad">

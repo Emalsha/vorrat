@@ -5,7 +5,7 @@ use axum::extract::{Form, Query, State};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
 
-use crate::web::respond::{back, download, not_saved, render, Flash, Res};
+use crate::web::respond::{back, done, download, not_saved, render, Flash, Res};
 use crate::web::view::filters;
 use crate::web::St;
 use crate::{db, jobs};
@@ -25,12 +25,22 @@ struct SettingsT {
     lang: String,
     langs: Vec<(&'static str, &'static str)>,
     signed_in: bool,
+    calendar_url: String,
 }
 
 /// The settings page. It never shows the ntfy topic: on ntfy.sh it works like a
 /// password.
-pub(super) async fn settings_page(State(s): St, Query(f): Query<Flash>) -> Res<Html<String>> {
+pub(super) async fn settings_page(
+    State(s): St,
+    Query(f): Query<Flash>,
+    headers: axum::http::HeaderMap,
+) -> Res<Html<String>> {
     let c = &s.cfg;
+    let calendar_url = format!(
+        "{}/calendar.ics?key={}",
+        crate::web::view::base_url(&c.public_url, &headers),
+        s.store.calendar_key()?
+    );
     render(SettingsT {
         msg: f.msg,
         tab: "settings",
@@ -47,7 +57,18 @@ pub(super) async fn settings_page(State(s): St, Query(f): Query<Flash>) -> Res<H
         lang: s.lang_setting(),
         langs: crate::i18n::LANGS.iter().map(|l| (l.1, l.2)).collect(),
         signed_in: !s.cfg.password.is_empty(),
+        calendar_url,
     })
+}
+
+/// A new calendar address, for when the old one was shared by mistake.
+pub(super) async fn new_calendar_key(State(s): St) -> Response {
+    done(
+        "/settings",
+        s.store
+            .new_calendar_key()
+            .map(|_| "New calendar address made. Subscribe again with it.".into()),
+    )
 }
 
 #[derive(Deserialize)]

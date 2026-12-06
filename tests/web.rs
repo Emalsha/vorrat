@@ -1748,3 +1748,51 @@ async fn changing_the_unit_converts_amounts() {
     assert!(loc(&r).contains("can"), "{}", loc(&r));
     assert_eq!(st.store.item(id).unwrap().unwrap().total, 2500.0);
 }
+
+/// With a password the calendar opens only with its key, names no medicine
+/// or document, and lists prescription renewals.
+#[tokio::test]
+async fn calendar_feed_with_a_password() {
+    let cfg =
+        vorrat::config::Config::from_lookup(|k| (k == "VORRAT_PASSWORD").then(|| "pw".to_string()))
+            .unwrap();
+    let st = Arc::new(AppState::new(common::store(), cfg));
+    let app = router(st.clone());
+    let who = st.store.add_member("person", "adult", "Ana", &[]).unwrap();
+    let med = st
+        .store
+        .add_medicine(
+            "Ramipril",
+            "pcs",
+            Some(who),
+            "tablet",
+            "5 mg",
+            1.0,
+            common::d(20),
+        )
+        .unwrap();
+    st.store
+        .add_batch(med, 10.0, common::d(60), None, None)
+        .unwrap();
+    let key = st.store.calendar_key().unwrap();
+    assert_eq!(
+        get_resp(&app, "/calendar.ics").await.status(),
+        StatusCode::SEE_OTHER
+    );
+    assert_eq!(
+        get_resp(&app, "/calendar.ics?key=wrong").await.status(),
+        StatusCode::SEE_OTHER
+    );
+    let (s, body) = get(&app, &format!("/calendar.ics?key={key}")).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(
+        body.contains("SUMMARY:A medicine expires (10 pcs)"),
+        "{body}"
+    );
+    assert!(body.contains("SUMMARY:Renew a prescription"), "{body}");
+    assert!(
+        !body.contains("Ramipril") && !body.contains("Ana"),
+        "{body}"
+    );
+    assert!(body.contains(&format!("/items/{med}")), "{body}");
+}

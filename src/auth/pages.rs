@@ -25,6 +25,9 @@ pub(crate) async fn sign_in(State(s): St, req: Request, next: Next) -> Response 
     {
         return next.run(req).await;
     }
+    if path == "/calendar.ics" && calendar_key_ok(&s, req.uri().query()) {
+        return next.run(req).await;
+    }
     let cookies = req
         .headers()
         .get(header::COOKIE)
@@ -41,6 +44,22 @@ pub(crate) async fn sign_in(State(s): St, req: Request, next: Next) -> Response 
         return Redirect::to(&format!("/login?next={}", url_encode(here))).into_response();
     }
     (StatusCode::UNAUTHORIZED, "sign in first").into_response()
+}
+
+/// Whether the query carries the calendar feed's key.
+fn calendar_key_ok(s: &crate::web::AppState, query: Option<&str>) -> bool {
+    let Some(given) = query
+        .unwrap_or("")
+        .split('&')
+        .find_map(|p| p.strip_prefix("key="))
+    else {
+        return false;
+    };
+    s.store
+        .setting("calendar_key")
+        .ok()
+        .flatten()
+        .is_some_and(|k| !k.is_empty() && auth::ct_eq(k.as_bytes(), given.as_bytes()))
 }
 
 #[derive(Template)]

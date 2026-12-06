@@ -161,7 +161,6 @@ Set	Définissez
 (and optionally VORRAT_NTFY_URL for a self-hosted ntfy) to get a daily reminder on your phone.	(et éventuellement VORRAT_NTFY_URL pour un ntfy auto-hébergé) pour recevoir un rappel quotidien sur votre téléphone.
 Send a test push now	Envoyer une notification de test
 Calendar	Calendrier
-Subscribe to this address in your phone's calendar to see expiry and renewal dates there:	Abonnez-vous à cette adresse dans le calendrier de votre téléphone pour y voir les dates d'expiration et de renouvellement :
 Backup	Sauvegarde
 Every night at	Chaque nuit à
 Back up now	Sauvegarder maintenant
@@ -708,3 +707,13 @@ Delete this item? It disappears from the stock list, the plan and the shopping l
 Yes, delete it	Oui, supprimer
 Minimum: Vorrat warns you and suggests it for the shopping list when the stock falls below this. 0 means no warning.	Minimum : sous ce seuil, Vorrat vous prévient et propose l'article pour la liste de courses. 0 signifie aucun avertissement.
 Saved. The amounts stayed as they were: these two units can't be converted.	Enregistré. Les quantités sont restées les mêmes : ces deux unités ne se convertissent pas.
+Vorrat: expiry and renewal dates	Vorrat : dates d'expiration et de renouvellement
+Renew a document	Renouveler un document
+A medicine expires ({0})	Un médicament expire ({0})
+Expires: {0} ({1})	Expire : {0} ({1})
+Renew a prescription	Renouveler une ordonnance
+Subscribe to this address in your phone's calendar to see expiry dates, document renewals and prescription renewals there. It works with a password too, so keep the address to yourself.	Abonnez-vous à cette adresse dans le calendrier de votre téléphone pour y voir les dates d'expiration et les renouvellements de documents et d'ordonnances. Elle fonctionne aussi avec un mot de passe, gardez donc l'adresse pour vous.
+Calendar address	Adresse du calendrier
+Medicines and documents appear without their names; each date links to its page in Vorrat.	Les médicaments et documents apparaissent sans leur nom ; chaque date renvoie à sa page dans Vorrat.
+Make a new address	Créer une nouvelle adresse
+New calendar address made. Subscribe again with it.	Nouvelle adresse de calendrier créée. Abonnez-vous à nouveau avec elle.

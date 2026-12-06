@@ -181,6 +181,23 @@ impl Store {
             .unwrap_or(default)
     }
 
+    /// The secret in the calendar feed's address, made on first use. With a
+    /// household password the feed opens only with it, so a phone's calendar
+    /// can subscribe without signing in.
+    pub fn calendar_key(&self) -> Result<String> {
+        if let Some(k) = self.setting("calendar_key")?.filter(|k| !k.is_empty()) {
+            return Ok(k);
+        }
+        self.new_calendar_key()
+    }
+
+    /// A new calendar key; the old address stops working.
+    pub fn new_calendar_key(&self) -> Result<String> {
+        let k = crate::files::random_hex(16);
+        self.set_setting("calendar_key", &k)?;
+        Ok(k)
+    }
+
     pub fn set_setting(&self, key: &str, value: &str) -> Result<()> {
         self.c().execute(
             "INSERT INTO settings VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
